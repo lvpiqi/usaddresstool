@@ -1,0 +1,380 @@
+---
+import type { GeneratorLabels } from "./address-generator.types";
+import AddressGeneratorTool from "./AddressGeneratorTool.astro";
+import Footer from "./Footer.astro";
+import Header from "./Header.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getCountryBySlug } from "../data/countries";
+import {
+  getRuntimeRegionDisplayName,
+  getRuntimeRegions
+} from "../data/runtime-country-data";
+import { taxFreePage } from "../data/tax-free-page";
+import {
+  getTaxFreeStateBySlug,
+  getTaxFreeStateGeneratorLabels,
+  taxFreeStates
+} from "../data/tax-free-states";
+import {
+  alternateLocaleLinks,
+  getFormatPath,
+  getHomePath,
+  getTaxFreePath,
+  getTaxFreeStatePath,
+  locales,
+  ui,
+  type Locale
+} from "../data/site";
+import { getTaxFreeStateKeywords } from "../utils/keywords";
+import { toAbsoluteUrl } from "../utils/seo";
+
+interface Props {
+  locale: Locale;
+  stateSlug: string;
+}
+
+const { locale, stateSlug } = Astro.props;
+const country = getCountryBySlug("us");
+const state = getTaxFreeStateBySlug(stateSlug);
+
+if (!country) {
+  throw new Error("US country dataset not found");
+}
+
+if (!state) {
+  throw new Error(`Unknown tax-free state slug: ${stateSlug}`);
+}
+
+const strings = ui[locale];
+const runtimeRegions = getRuntimeRegions(country, "tax-free");
+const currentRuntimeRegion = runtimeRegions.find((region) => region.code === state.code);
+
+if (!currentRuntimeRegion) {
+  throw new Error(`Tax-free state ${state.code} is not available in the runtime region pool`);
+}
+
+const generatorRegions = [
+  {
+    code: state.code,
+    label: getRuntimeRegionDisplayName(country, currentRuntimeRegion, locale)
+  }
+];
+const generatorLabels = {
+  ...strings.generator,
+  ...getTaxFreeStateGeneratorLabels(locale, state)
+} as GeneratorLabels;
+const canonicalPath = getTaxFreeStatePath(locale, state.slug);
+const canonicalUrl = toAbsoluteUrl(canonicalPath, Astro.site);
+const alternatePaths = Object.fromEntries(
+  locales.map((lang) => [lang, getTaxFreeStatePath(lang, state.slug)])
+) as Record<Locale, string>;
+const alternates = alternateLocaleLinks(alternatePaths);
+const relatedStates = taxFreeStates.filter((entry) => entry.slug !== state.slug);
+const cityList = state.cityExamples.join(", ");
+
+const copy = {
+  eyebrow: {
+    zh: "免税州地址工具",
+    en: "Tax-free state address tool",
+    ja: "免税州住所ツール"
+  },
+  stats: {
+    stateCode: {
+      zh: "固定州",
+      en: "Locked state",
+      ja: "固定州"
+    },
+    cityPool: {
+      zh: "城市样本",
+      en: "City examples",
+      ja: "都市例"
+    },
+    streetZip: {
+      zh: "街道 / ZIP",
+      en: "Streets / ZIPs",
+      ja: "通り / ZIP"
+    },
+    cityDescription: {
+      zh: `当前池包含 ${cityList} 等城市样本。`,
+      en: `The current pool includes city examples such as ${cityList}.`,
+      ja: `現在のプールには ${cityList} などの都市例があります。`
+    },
+    streetDescription: {
+      zh: "街道和 ZIP Code 分开维护，生成时保留门牌号变体。",
+      en: "Street and ZIP-code seeds are kept visible, with house-number variants during generation.",
+      ja: "通りと ZIP Code の種データを使い、生成時に番地バリエーションを保ちます。"
+    }
+  },
+  sections: {
+    format: {
+      zh: `${state.name.zh}地址池说明`,
+      en: `${state.name.en} address pool notes`,
+      ja: `${state.name.ja}住所プールの説明`
+    },
+    useCases: {
+      zh: `${state.name.zh}页面适用场景`,
+      en: `When to use ${state.name.en} addresses`,
+      ja: `${state.name.ja}ページの使い方`
+    },
+    faq: {
+      zh: `${state.name.zh}免税州地址 FAQ`,
+      en: `${state.name.en} tax-free address FAQ`,
+      ja: `${state.name.ja}免税住所 FAQ`
+    },
+    related: {
+      zh: "其他免税州地址生成器",
+      en: "Other tax-free state generators",
+      ja: "他の免税州住所ジェネレーター"
+    }
+  },
+  relatedMain: {
+    title: {
+      zh: "美国免税州地址生成器",
+      en: "US Tax-Free State Address Generator",
+      ja: "米国免税州住所ジェネレーター"
+    },
+    description: {
+      zh: "回到 5 个免税州总入口，在 Alaska、Delaware、Montana、New Hampshire、Oregon 之间选择。",
+      en: "Return to the 5-state tax-free hub for Alaska, Delaware, Montana, New Hampshire, and Oregon.",
+      ja: "Alaska、Delaware、Montana、New Hampshire、Oregon の 5 州ハブへ戻ります。"
+    }
+  },
+  relatedFormat: {
+    title: {
+      zh: "美国地址格式页",
+      en: "US Address Format Page",
+      ja: "米国住所形式ページ"
+    },
+    description: {
+      zh: "继续查看 Street、City、State、ZIP Code 的字段顺序和写法。",
+      en: "Review Street, City, State, and ZIP Code order before using the generated result.",
+      ja: "Street、City、State、ZIP Code の順序と書き方を確認できます。"
+    }
+  },
+  faq: [
+    {
+      question: {
+        zh: "生成结果一定能免税吗？",
+        en: "Does this guarantee a tax-free checkout?",
+        ja: "生成結果は必ず免税になりますか？"
+      },
+      answer: {
+        zh: `${state.taxNote.zh} 实际税费仍取决于商家、商品类型、地方规则和结账系统。`,
+        en: `${state.taxNote.en} Final tax treatment still depends on the merchant, item type, local rules, and checkout system.`,
+        ja: `${state.taxNote.ja} 実際の税額は販売者、商品種別、地域ルール、チェックアウトシステムによって変わります。`
+      }
+    },
+    {
+      question: {
+        zh: "这些是怎么生成的？",
+        en: "How are these addresses generated?",
+        ja: "これらの住所はどのように生成されますか？"
+      },
+      answer: {
+        zh: `工具基于 ${state.name.zh} 的真实城市、街道和 ZIP Code 种子数据生成，并允许门牌号按 seed 做变体，适合测试和演示。`,
+        en: `The tool uses ${state.name.en} city, street, and ZIP-code seed data, then varies house numbers by seed for testing and demos.`,
+        ja: `このツールは ${state.name.ja} の都市、通り、ZIP Code の種データを使い、seed によって番地を変化させます。`
+      }
+    },
+    {
+      question: {
+        zh: "它和免税州总页有什么区别？",
+        en: "How is this different from the main tax-free page?",
+        ja: "免税州トップページとの違いは何ですか？"
+      },
+      answer: {
+        zh: `免税州总页可以在 5 个州之间切换，此页固定到 ${state.name.zh} (${state.code})，更适合州名长尾词和单州测试。`,
+        en: `The main tax-free page can switch across all five states. This page is locked to ${state.name.en} (${state.code}) for state-specific long-tail intent and tests.`,
+        ja: `免税州トップページは 5 州を切り替えられます。このページは ${state.name.ja} (${state.code}) に固定され、州別の検索意図とテストに向いています。`
+      }
+    }
+  ]
+};
+
+const schema = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: state.title[locale],
+    description: state.description[locale],
+    url: canonicalUrl,
+    inLanguage: locale,
+    about: {
+      "@type": "Place",
+      name: state.name[locale]
+    }
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: state.title[locale],
+    applicationCategory: "UtilitiesApplication",
+    operatingSystem: "Web",
+    description: state.description[locale],
+    inLanguage: locale,
+    isAccessibleForFree: true
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: strings.common.breadcrumbsHome,
+        item: toAbsoluteUrl(getHomePath(locale), Astro.site)
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: taxFreePage.title[locale],
+        item: toAbsoluteUrl(getTaxFreePath(locale), Astro.site)
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: state.title[locale],
+        item: canonicalUrl
+      }
+    ]
+  }
+];
+---
+
+<BaseLayout
+  locale={locale}
+  title={state.title[locale]}
+  description={state.description[locale]}
+  canonicalPath={canonicalPath}
+  keywords={getTaxFreeStateKeywords(locale, state)}
+  alternates={alternates}
+  schema={schema}
+>
+  <Header
+    locale={locale}
+    alternatePaths={alternatePaths}
+    currentSpecialPage="tax-free"
+  />
+
+  <main>
+    <section class="hero hero--tool">
+      <div class="container hero-shell">
+        <div class="hero__tool hero__tool--center">
+          <AddressGeneratorTool
+            locale={locale}
+            countrySlug={country.slug}
+            countryHeading={state.title[locale]}
+            regions={generatorRegions}
+            labels={generatorLabels}
+            showIntro={true}
+            compact={true}
+            profile="tax-free"
+            introEyebrow={copy.eyebrow[locale]}
+            introDescription={state.intro[locale]}
+            introMeta={state.taxNote[locale]}
+            introHeadingTag="h1"
+            defaultRegionCode={state.code}
+            showRegionAllOption={false}
+          />
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--compact">
+      <div class="container hero-stats hero-stats--strip">
+        <article class="stat-card">
+          <p>{copy.stats.stateCode[locale]}</p>
+          <strong>{state.code}</strong>
+          <span>{state.taxNote[locale]}</span>
+        </article>
+        <article class="stat-card">
+          <p>{copy.stats.cityPool[locale]}</p>
+          <strong>{state.coverage.cityCount}</strong>
+          <span>{copy.stats.cityDescription[locale]}</span>
+        </article>
+        <article class="stat-card">
+          <p>{copy.stats.streetZip[locale]}</p>
+          <strong>{state.coverage.streetCount} / {state.coverage.zipCount}</strong>
+          <span>{copy.stats.streetDescription[locale]}</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container content-grid">
+        <article class="content-card">
+          <p class="eyebrow">{strings.sections.regionGuide}</p>
+          <h2>{copy.sections.format[locale]}</h2>
+          <ul class="detail-list">
+            {state.formatNotes[locale].map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </article>
+
+        <article class="content-card">
+          <p class="eyebrow">{strings.sections.useCases}</p>
+          <h2>{copy.sections.useCases[locale]}</h2>
+          <ul class="detail-list">
+            {state.useCases[locale].map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-heading">
+          <p class="eyebrow">{strings.sections.faq}</p>
+          <h2>{copy.sections.faq[locale]}</h2>
+        </div>
+        <div class="faq-list">
+          {copy.faq.map((item) => (
+            <details class="faq-item">
+              <summary>{item.question[locale]}</summary>
+              <p>{item.answer[locale]}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--compact">
+      <div class="container">
+        <div class="section-heading">
+          <p class="eyebrow">{taxFreePage.sectionTitleStates[locale]}</p>
+          <h2>{copy.sections.related[locale]}</h2>
+        </div>
+        <div class="card-grid">
+          <article class="link-card">
+            <h3>{copy.relatedMain.title[locale]}</h3>
+            <p>{copy.relatedMain.description[locale]}</p>
+            <a class="text-link" href={getTaxFreePath(locale)}>
+              {strings.common.readMore}
+            </a>
+          </article>
+          <article class="link-card">
+            <h3>{copy.relatedFormat.title[locale]}</h3>
+            <p>{copy.relatedFormat.description[locale]}</p>
+            <a class="text-link" href={getFormatPath(locale, "us")}>
+              {strings.common.readMore}
+            </a>
+          </article>
+          {relatedStates.map((entry) => (
+            <article class="link-card">
+              <h3>{entry.title[locale]}</h3>
+              <p>{entry.cardDescription[locale]}</p>
+              <a class="text-link" href={getTaxFreeStatePath(locale, entry.slug)}>
+                {strings.common.readMore}
+              </a>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer locale={locale} />
+</BaseLayout>

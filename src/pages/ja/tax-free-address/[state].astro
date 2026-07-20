@@ -1,0 +1,14 @@
+---
+import TaxFreeStatePage from "../../../components/TaxFreeStatePage.astro";
+import { taxFreeStates } from "../../../data/tax-free-states";
+
+export function getStaticPaths() {
+  return taxFreeStates.map((state) => ({
+    params: { state: state.slug }
+  }));
+}
+
+const { state } = Astro.params;
+---
+
+<TaxFreeStatePage locale="ja" stateSlug={state!} />

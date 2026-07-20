@@ -5,7 +5,8 @@ import {
   getCountryPath,
   getFormatIndexPath,
   getFormatPath,
-  getTaxFreePath
+  getTaxFreePath,
+  getTaxFreeStatePath
 } from "./site";
 
 export interface BlogSection {
@@ -46,6 +47,28 @@ const relatedLink = (
   description,
   path: localizedPath(builder)
 });
+
+const anchor = (
+  label: LocalizedText,
+  builder: (locale: Locale) => string
+): LocalizedText => ({
+  zh: `<a class="text-link" href="${builder("zh")}">${label.zh}</a>`,
+  en: `<a class="text-link" href="${builder("en")}">${label.en}</a>`,
+  ja: `<a class="text-link" href="${builder("ja")}">${label.ja}</a>`
+});
+
+const taxFreeHubLink = anchor(
+  text("美国免税州地址生成器", "US Tax-Free State Address Generator", "米国免税州住所ジェネレーター"),
+  (locale) => getTaxFreePath(locale)
+);
+const usFormatLink = anchor(
+  text("美国地址格式页", "US Address Format Page", "米国住所形式ページ"),
+  (locale) => getFormatPath(locale, "us")
+);
+const delawareTaxFreeLink = anchor(
+  text("特拉华免税州地址生成器", "Delaware Tax-Free Address Generator", "Delaware 免税州住所ジェネレーター"),
+  (locale) => getTaxFreeStatePath(locale, "delaware")
+);
 
 const section = (
   heading: LocalizedText,
@@ -444,14 +467,112 @@ const posts: BlogPost[] = [
         (locale) => getTaxFreePath(locale)
       ),
       relatedLink(
-        text("美国地址生成器", "US Address Generator", "US 住所ジェネレーター"),
-        text("回到覆盖 50 州的美国首页工具。", "Return to the full 50-state US generator.", "50 州対応の US ジェネレーターへ戻れます。"),
-        (locale) => getCountryPath(locale, "us")
+        text("免税州地址结账测试指南", "Tax-free address checkout testing guide", "免税州住所チェックアウトテストガイド"),
+        text("继续了解如何用免税州地址测试价格、税费提示和州别逻辑。", "Learn how tax-free-state addresses support pricing, tax-note, and state-logic tests.", "免税州住所を価格、税表示、州別ロジックの確認に使う方法を読めます。"),
+        (locale) => getBlogPath(locale, "tax-free-address-checkout-testing")
       ),
       relatedLink(
-        text("美国地址格式文章", "US address format article", "US 住所形式記事"),
-        text("继续阅读美国地址字段与 ZIP Code 说明。", "Continue with US format and ZIP explanations.", "US 住所の項目と ZIP 説明を続けて読めます。"),
-        (locale) => getBlogPath(locale, "us-address-format")
+        text("特拉华免税州地址", "Delaware tax-free address", "Delaware 免税州住所"),
+        text("进入固定 DE 州的免税地址生成页。", "Open the state-specific Delaware generator.", "DE 州に固定された免税住所生成ページです。"),
+        (locale) => getTaxFreeStatePath(locale, "delaware")
+      )
+    ]
+  },
+  {
+    slug: "tax-free-address-checkout-testing",
+    publishedAt: "2026-07-20",
+    title: text(
+      "免税州地址怎么用于结账测试：价格、税费提示和州别验证",
+      "Tax-Free Address for Checkout Testing: Pricing, Tax Notes, and State Validation",
+      "免税州住所をチェックアウトテストに使う方法: 価格、税表示、州別検証"
+    ),
+    description: text(
+      "围绕 Alaska、Delaware、Montana、New Hampshire、Oregon，说明如何用免税州地址样例测试结账页价格、税费提示和州别逻辑。",
+      "Use Alaska, Delaware, Montana, New Hampshire, and Oregon address samples to test checkout pricing, tax notes, and state-based logic.",
+      "Alaska、Delaware、Montana、New Hampshire、Oregon の住所サンプルを使い、価格、税表示、州別ロジックを確認する方法を整理します。"
+    ),
+    sections: [
+      section(
+        text("为什么结账测试需要单独看免税州", "Why checkout testing should isolate tax-free states", "なぜ免税州を分けて確認するのか"),
+        [
+          "如果只是随便生成一条美国地址，普通美国地址生成器就够了。但结账页测试更关心价格、税费提示、州别逻辑和表单联动，这时直接进入美国免税州地址生成器会更快。因为页面只保留 Alaska、Delaware、Montana、New Hampshire、Oregon 这 5 个无州级销售税州，不需要从 50 个州里反复筛选。",
+          "这里说的免税州，核心是“无州级销售税”的测试场景，不是保证任何订单都一定免税。实际税额还会受到商家、商品类型、地方规则和结账系统影响。"
+        ],
+        [
+          `If you only need a general US sample, the regular US generator is enough. Checkout testing is narrower: it needs pricing, tax-note, state-routing, and form-behavior checks. That is why the US Tax-Free State Address Generator is a faster path.`,
+          "In this context, tax-free means no statewide sales tax for the state-level test scenario. It does not guarantee that every checkout will be tax-free, because merchants, item categories, local rules, and checkout systems can still change the final result."
+        ],
+        [
+          "一般的な米国住所が必要なだけなら通常の米国住所ジェネレーターで十分です。ただしチェックアウトテストでは、価格、税表示、州別分岐、フォーム挙動を見るため、米国免税州住所ジェネレーターへ直接入る方が早く確認できます。",
+          "ここでの免税州は、州レベルの売上税がないシナリオをテストしやすくする意味です。販売者、商品種別、地域ルール、決済システムによって最終的な税額は変わることがあります。"
+        ]
+      ),
+      section(
+        text("测试时应该检查哪些字段", "What fields to verify during checkout tests", "チェックアウトで確認すべき項目"),
+        [
+          "结账页最值得检查的是 Street、City、State、ZIP Code 和 Full Address。State 决定州别逻辑是否触发，ZIP Code 常常影响税费、配送和地址校验提示，完整地址则用来观察 UI 是否能正常显示。字段顺序不确定时，可以先对照美国地址格式页。",
+          "一个简单测试路径是：先用普通州生成一条地址，记录结账页展示；再切到免税州地址，观察价格、税费提示、总额和按钮状态是否变化。这样比只看单个结果更容易发现州别逻辑问题。"
+        ],
+        [
+          `The key checkout fields are Street, City, State, ZIP Code, and Full Address. State drives state-based logic, ZIP code often affects tax and delivery notes, and the full address reveals display issues. If the field order is unclear, compare it with the US Address Format Page.`,
+          "A simple test path is to generate one regular-state address first, record the checkout display, then switch to a tax-free-state address and compare the price, tax note, total, and button state."
+        ],
+        [
+          "チェックアウトで見るべき項目は Street、City、State、ZIP Code、Full Address です。State は州別ロジック、ZIP Code は税表示や配送表示、Full Address は UI 表示確認に関係します。順序に迷う場合は米国住所形式ページと見比べると分かりやすいです。",
+          "簡単な流れは、まず通常州の住所で表示を確認し、次に免税州住所へ切り替えて価格、税表示、合計、ボタン状態を比較する方法です。"
+        ],
+        {
+          zh: ["State 是否正确进入 AK、DE、MT、NH、OR", "ZIP Code 是否跟城市和州对应", "税费提示是否出现或消失", "Full Address 是否在移动端换行正常"],
+          en: ["State stays inside AK, DE, MT, NH, or OR", "ZIP code matches the city and state context", "Tax notes appear or disappear as expected", "Full Address wraps correctly on mobile screens"],
+          ja: ["State が AK、DE、MT、NH、OR 内に固定される", "ZIP Code が都市と州に対応している", "税表示が想定どおり出る、または消える", "Full Address がモバイルで自然に折り返される"]
+        }
+      ),
+      section(
+        text("5 个免税州页面怎么分工", "How the five state pages should be used", "5 つの州ページの使い分け"),
+        [
+          "如果你只想快速拿到一个免税州样本，先用免税州总入口。若要复测固定州，可以从特拉华免税州地址生成器这类单州页面进入，其他州页面也在免税州总入口里统一展示。",
+          "单州页面的好处是不会随机跳到其他州，适合回归测试、截图演示、客服说明和产品内部验收。尤其是 Delaware、Oregon、New Hampshire 这类常见高意图州，可以从首页或免税入口继续进入。"
+        ],
+        [
+          `If you only need a quick tax-free sample, start from the tax-free hub. If you need a fixed state for repeat testing, use a state page such as the Delaware Tax-Free Address Generator; the other state pages are listed from the hub.`,
+          "State-specific pages prevent the generator from jumping to another state, which makes them better for regression testing, screenshots, support notes, and internal product review."
+        ],
+        [
+          "すぐに免税州サンプルが欲しい場合は免税州ハブから始めます。特定州で再テストしたい場合は、Delaware 免税州住所ジェネレーターのような州別ページを使い、他の州はハブから確認できます。",
+          "州別ページは他の州へランダムに移動しないため、回帰テスト、スクリーンショット、サポート説明、社内確認に向いています。"
+        ]
+      ),
+      section(
+        text("内链为什么应该围绕任务，而不是只堆关键词", "Internal links should follow tasks, not keyword stuffing", "内部リンクはキーワード詰め込みではなく作業導線で作る"),
+        [
+          "这篇文章的相关词包括“免税州地址”“tax-free address”“checkout testing”“ZIP Code”“State validation”。这些词需要做内链，但不要每个词都硬链。最自然的做法是：实际生成需求链接到免税州工具页或单州页面，地址字段问题链接到地址格式页。",
+          "这样 Google 和 Bing 看到的是一组清楚的主题路径：博客解释场景，工具页完成生成，州页面承接长尾，格式页解释字段。它比单篇文章塞很多重复关键词更稳。"
+        ],
+        [
+          "Related terms such as tax-free address, checkout testing, ZIP Code, and state validation can support internal links, but not every phrase needs a link. Generation intent should point to the tax-free tool or a state page, and field-format questions should point to the address format page.",
+          "That gives Google and Bing a clearer path: the blog explains the scenario, the tool completes the action, state pages capture long-tail intent, and the format page explains the fields."
+        ],
+        [
+          "関連語として tax-free address、checkout testing、ZIP Code、state validation は内部リンクに使えますが、すべての語句へ無理にリンクする必要はありません。生成したい意図は免税州ツールや州別ページ、項目順の確認は住所形式ページへつなぐのが自然です。",
+          "この構造なら、ブログは場面説明、ツールは生成、州別ページは長尾、形式ページは項目説明という役割がはっきりします。"
+        ]
+      )
+    ],
+    relatedLinks: [
+      relatedLink(
+        text("美国免税州地址生成器", "US Tax-Free State Address Generator", "米国免税州住所ジェネレーター"),
+        text("进入 5 个免税州总入口，快速生成地址样本。", "Open the five-state tax-free generator hub.", "5 つの免税州住所を生成できる総合ページです。"),
+        (locale) => getTaxFreePath(locale)
+      ),
+      relatedLink(
+        text("特拉华免税州地址生成器", "Delaware Tax-Free Address Generator", "Delaware 免税州住所ジェネレーター"),
+        text("固定生成 Delaware (DE) 地址样本。", "Generate fixed Delaware (DE) address samples.", "Delaware (DE) に固定して住所を生成できます。"),
+        (locale) => getTaxFreeStatePath(locale, "delaware")
+      ),
+      relatedLink(
+        text("美国地址格式页", "US Address Format Page", "米国住所形式ページ"),
+        text("查看 Street、City、State、ZIP Code 的格式说明。", "Review Street, City, State, and ZIP Code format notes.", "Street、City、State、ZIP Code の形式を確認できます。"),
+        (locale) => getFormatPath(locale, "us")
       )
     ]
   },

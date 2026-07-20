@@ -25,11 +25,15 @@ export function createShareRedirectResponse(token, requestUrl) {
       : getCountryPath(parsed.locale, parsed.countrySlug);
 
   const targetUrl = new URL(targetPath, requestUrl);
-  targetUrl.searchParams.set("seed", parsed.seed);
+  const stateParams = new URLSearchParams({
+    seed: parsed.seed
+  });
 
   if (parsed.regionCode) {
-    targetUrl.searchParams.set("region", parsed.regionCode);
+    stateParams.set("region", parsed.regionCode);
   }
+
+  targetUrl.hash = stateParams.toString();
 
   return new Response(null, {
     status: 302,

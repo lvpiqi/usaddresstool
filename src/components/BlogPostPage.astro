@@ -146,20 +146,17 @@ const schema = [
             <div class="card-grid">
               {post.relatedLinks.map((link) => (
                 <article class="link-card">
-                  <h3>{link.label[locale]}</h3>
+                  <h3>
+                    <a class="text-link" href={link.path[locale]}>
+                      {link.label[locale]}
+                    </a>
+                  </h3>
                   <p>{link.description[locale]}</p>
-                  <a class="text-link" href={link.path[locale]}>
-                    {strings.common.readMore}
-                  </a>
                 </article>
               ))}
             </div>
           </section>
         ) : null}
-
-        <a class="text-link" href={getBlogIndexPath(locale)}>
-          {strings.nav.blog}
-        </a>
       </div>
     </article>
   </main>

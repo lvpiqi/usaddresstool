@@ -1,5 +1,6 @@
 import type { BlogPost } from "../data/blog";
 import type { CountryRecord } from "../data/countries";
+import type { TaxFreeStateInfo } from "../data/tax-free-states";
 import { siteConfig, type InfoPageKey, type Locale } from "../data/site";
 
 type LocalizedKeywords = Record<Locale, string[]>;
@@ -123,6 +124,11 @@ const blogKeywordsBySlug: Record<string, LocalizedKeywords> = {
     zh: ["美国免税州", "免税州地址", "俄勒冈 特拉华 新罕布什尔", "美国免税州地址生成器"],
     en: ["us tax free states", "tax free state address", "oregon delaware new hampshire", "us tax free address generator"],
     ja: ["米国免税州", "免税州住所", "oregon delaware new hampshire", "免税州住所生成"]
+  },
+  "tax-free-address-checkout-testing": {
+    zh: ["免税州地址结账测试", "免税州地址测试", "美国免税州价格测试", "结账税费提示"],
+    en: ["tax free address checkout testing", "tax free state address testing", "no sales tax states checkout", "checkout tax note testing"],
+    ja: ["免税州住所チェックアウトテスト", "免税州住所テスト", "米国免税州価格テスト", "チェックアウト税表示"]
   },
   "uk-address-format-guide": {
     zh: ["英国地址格式", "英国 postcode", "英国 post town", "英国地址怎么写"],
@@ -286,6 +292,21 @@ export function getLegalKeywords(locale: Locale, pageKey: InfoPageKey) {
 
 export function getTaxFreeKeywords(locale: Locale) {
   return uniqueKeywords(locale, [...taxFreeKeywords[locale], ...brandKeywords[locale]]);
+}
+
+export function getTaxFreeStateKeywords(locale: Locale, state: TaxFreeStateInfo) {
+  const stateKeywords = {
+    zh: [`${state.name.zh}免税州地址`, `${state.name.zh}地址生成器`, `${state.code}免税地址`],
+    en: [`${state.name.en} tax free address`, `${state.name.en} address generator`, `${state.code} tax free address`],
+    ja: [`${state.name.ja}免税住所`, `${state.name.ja}住所ジェネレーター`, `${state.code}免税住所`]
+  }[locale];
+
+  return uniqueKeywords(locale, [
+    state.title[locale],
+    ...stateKeywords,
+    ...taxFreeKeywords[locale],
+    ...brandKeywords[locale]
+  ]);
 }
 
 export function getErrorKeywords(locale: Locale, statusCode: 403 | 404 | 500 | 503) {

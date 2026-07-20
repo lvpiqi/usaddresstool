@@ -17,10 +17,13 @@ import {
   getCountryPath,
   getFormatPath,
   getHomePath,
+  getTaxFreePath,
+  getTaxFreeStatePath,
   locales,
   ui,
   type Locale
 } from "../data/site";
+import { taxFreeStates } from "../data/tax-free-states";
 import {
   getCountryGeneratorSeo,
   getCountryVisibleFaq
@@ -89,8 +92,39 @@ const sectionTitles = {
     zh: `${pageCountry.name[locale]}相关文章`,
     en: `More About ${pageCountry.name[locale]} Addresses`,
     ja: `${pageCountry.name[locale]}関連記事`
+  },
+  taxFreeTools: {
+    zh: "美国免税州地址工具",
+    en: "US Tax-Free Address Tools",
+    ja: "米国免税州住所ツール"
   }
 };
+
+const taxFreeHomeCopy = {
+  eyebrow: {
+    zh: "免税地址",
+    en: "Tax-free addresses",
+    ja: "免税住所"
+  },
+  description: {
+    zh: "首页保留 50 州真实地址生成；免税需求从这里进入 5 个无州级销售税州页面。",
+    en: "The home page stays focused on all 50 states; tax-free intent can move into the five no-statewide-sales-tax state pages here.",
+    ja: "トップページは 50 州全体の住所生成を維持し、免税ニーズはここから 5 つの州ページへ進めます。"
+  },
+  mainTitle: {
+    zh: "美国免税州地址生成器",
+    en: "US Tax-Free State Address Generator",
+    ja: "米国免税州住所ジェネレーター"
+  },
+  mainDescription: {
+    zh: "在 Alaska、Delaware、Montana、New Hampshire、Oregon 之间选择生成。",
+    en: "Generate across Alaska, Delaware, Montana, New Hampshire, and Oregon.",
+    ja: "Alaska、Delaware、Montana、New Hampshire、Oregon から選んで生成できます。"
+  }
+};
+const featuredTaxFreeStates = taxFreeStates.filter((state) =>
+  ["delaware", "oregon", "new-hampshire"].includes(state.slug)
+);
 
 const schema = [
   {
@@ -195,6 +229,36 @@ const schema = [
         ))}
       </div>
     </section>
+
+    {country.slug === "us" ? (
+      <section class="section section--compact">
+        <div class="container">
+          <div class="section-heading">
+            <p class="eyebrow">{taxFreeHomeCopy.eyebrow[locale]}</p>
+            <h2>{sectionTitles.taxFreeTools[locale]}</h2>
+            <p>{taxFreeHomeCopy.description[locale]}</p>
+          </div>
+          <div class="card-grid">
+            <article class="link-card">
+              <h3>{taxFreeHomeCopy.mainTitle[locale]}</h3>
+              <p>{taxFreeHomeCopy.mainDescription[locale]}</p>
+              <a class="text-link" href={getTaxFreePath(locale)}>
+                {strings.common.readMore}
+              </a>
+            </article>
+            {featuredTaxFreeStates.map((state) => (
+              <article class="link-card">
+                <h3>{state.title[locale]}</h3>
+                <p>{state.cardDescription[locale]}</p>
+                <a class="text-link" href={getTaxFreeStatePath(locale, state.slug)}>
+                  {strings.common.readMore}
+                </a>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    ) : null}
 
     <section class="section">
       <div class="container content-grid">

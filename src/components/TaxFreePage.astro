@@ -14,10 +14,12 @@ import {
   alternateLocaleLinks,
   getHomePath,
   getTaxFreePath,
+  getTaxFreeStatePath,
   locales,
   ui,
   type Locale
 } from "../data/site";
+import { taxFreeStates } from "../data/tax-free-states";
 import { getTaxFreeKeywords } from "../utils/keywords";
 import { toAbsoluteUrl } from "../utils/seo";
 
@@ -54,6 +56,11 @@ const sectionTitles = {
     zh: "美国免税州列表",
     en: "US Tax-Free States",
     ja: "US 免税州一覧"
+  },
+  stateTools: {
+    zh: "按州进入免税地址生成器",
+    en: "Tax-Free Address Generators by State",
+    ja: "州別の免税住所ジェネレーター"
   },
   useCases: {
     zh: "免税州地址适用场景",
@@ -180,6 +187,26 @@ const schema = [
             ))}
           </ul>
         </article>
+      </div>
+    </section>
+
+    <section class="section section--compact">
+      <div class="container">
+        <div class="section-heading">
+          <p class="eyebrow">{taxFreePage.sectionTitleStates[locale]}</p>
+          <h2>{sectionTitles.stateTools[locale]}</h2>
+        </div>
+        <div class="card-grid">
+          {taxFreeStates.map((state) => (
+            <article class="link-card">
+              <h3>{state.title[locale]}</h3>
+              <p>{state.cardDescription[locale]}</p>
+              <a class="text-link" href={getTaxFreeStatePath(locale, state.slug)}>
+                {strings.common.readMore}
+              </a>
+            </article>
+          ))}
+        </div>
       </div>
     </section>
 

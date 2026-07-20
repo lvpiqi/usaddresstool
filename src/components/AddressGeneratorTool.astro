@@ -18,6 +18,8 @@ interface Props {
   introDescription?: string;
   introMeta?: string;
   introHeadingTag?: string;
+  defaultRegionCode?: string;
+  showRegionAllOption?: boolean;
 }
 
 const {
@@ -32,7 +34,9 @@ const {
   introEyebrow = labels.title,
   introDescription = labels.description,
   introMeta,
-  introHeadingTag = "h2"
+  introHeadingTag = "h2",
+  defaultRegionCode = "",
+  showRegionAllOption = true
 } = Astro.props as Props;
 
 const containerClass = [
@@ -70,6 +74,10 @@ const filterHintByLocale: Record<Locale, string> = {
 const filterHint = filterHintByLocale[locale];
 
 const emptyHint = labels.emptyHint ?? emptyHintByLocale[locale];
+const normalizedDefaultRegionCode = defaultRegionCode.trim().toUpperCase();
+const selectedDefaultRegionCode = regions.some((region) => region.code === normalizedDefaultRegionCode)
+  ? normalizedDefaultRegionCode
+  : "";
 
 const compactRegionBadgeText =
   countrySlug === "us"
@@ -182,6 +190,7 @@ const configJson = JSON.stringify({
   countrySlug,
   countryHeading,
   profile,
+  defaultRegionCode: selectedDefaultRegionCode,
   storageKey,
   emptyHint,
   labels,
@@ -241,9 +250,11 @@ const configJson = JSON.stringify({
           {compactRegionBadgeText}
         </span>
         <select data-region-select>
-          <option value="">{labels.regionAll}</option>
+          {showRegionAllOption ? <option value="">{labels.regionAll}</option> : null}
           {regions.map((region) => (
-            <option value={region.code}>{region.label}</option>
+            <option value={region.code} selected={region.code === selectedDefaultRegionCode}>
+              {region.label}
+            </option>
           ))}
         </select>
         <span aria-hidden="true" class="generator-toolbar__field-caret">

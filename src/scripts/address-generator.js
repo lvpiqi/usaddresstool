@@ -39,6 +39,16 @@ function safeParseJson(value) {
   }
 }
 
+function getSharedStateFromUrl(url) {
+  const hash = url.hash.startsWith("#") ? url.hash.slice(1) : url.hash;
+  const hashParams = new URLSearchParams(hash);
+
+  return {
+    region: hashParams.get("region") ?? url.searchParams.get("region") ?? "",
+    seed: hashParams.get("seed") ?? url.searchParams.get("seed") ?? ""
+  };
+}
+
 async function copyToClipboard(value) {
   if (!value) {
     return false;
@@ -167,6 +177,7 @@ function enhanceGenerator(root) {
     countryHeading,
     locale,
     profile,
+    defaultRegionCode,
     labels,
     storageKey,
     emptyHint,
@@ -788,14 +799,14 @@ function enhanceGenerator(root) {
   readSavedRecords();
 
   const url = new URL(window.location.href);
-  const regionFromUrl = url.searchParams.get("region") ?? "";
-  const sharedSeed = url.searchParams.get("seed") ?? "";
-  const regionIsValid = regionCodes.includes(regionFromUrl);
+  const sharedState = getSharedStateFromUrl(url);
+  const regionIsValid = regionCodes.includes(sharedState.region);
+  const defaultRegionIsValid = regionCodes.includes(defaultRegionCode);
 
-  regionSelect.value = regionIsValid ? regionFromUrl : "";
+  regionSelect.value = regionIsValid ? sharedState.region : defaultRegionIsValid ? defaultRegionCode : "";
 
-  if (sharedSeed) {
-    void generate(regionSelect.value, sharedSeed, "load");
+  if (sharedState.seed) {
+    void generate(regionSelect.value, sharedState.seed, "load");
   }
 }
 

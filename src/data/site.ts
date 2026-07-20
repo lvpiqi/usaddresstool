@@ -395,6 +395,10 @@ export function getTaxFreePath(locale: Locale) {
   return localizePath(locale, "/tax-free-address/");
 }
 
+export function getTaxFreeStatePath(locale: Locale, stateSlug: string) {
+  return localizePath(locale, `/tax-free-address/${stateSlug}/`);
+}
+
 export function alternateLocaleLinks(pathByLocale: Record<Locale, string>) {
   return [
     ...locales.map((locale) => ({
