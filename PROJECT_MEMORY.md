@@ -719,3 +719,48 @@ Generated-page checks:
 ```
 
 No `????????` placeholder runs remain in `src/data/blog.ts`.
+
+## 2026-07-31 Google Ads ads.txt verification fix
+
+### Root cause
+
+Live home page `https://usaddresstool.com/` returned HTTP 200, so the site itself was online. The missing URL was the Google Ads verification file:
+
+```txt
+https://usaddresstool.com/ads.txt -> 404
+https://usaddresstool.com/Ads.txt -> 404
+```
+
+The local desktop file `C:/Users/Administrator/Desktop/Ads.txt` and the later GitHub root upload `Ads.txt` were not part of the deployed Astro output. Astro/Cloudflare publishes static root files from `public/`, so Google must be able to read `public/ads.txt` as `https://usaddresstool.com/ads.txt`. The non-deployed root `Ads.txt` was removed to avoid future confusion.
+
+### Change
+
+Added:
+
+```txt
+public/ads.txt
+```
+
+Content:
+
+```txt
+google.com, pub-3454881912086347, DIRECT, f08c47fec0942fa0
+```
+
+### Verification
+
+Ran successfully:
+
+```txt
+npm run build:verify
+```
+
+Confirmed generated file:
+
+```txt
+dist-verify/ads.txt exists and contains the expected Google ads.txt line.
+```
+
+### SEO impact
+
+Only the root Google Ads verification file `/ads.txt` was added. No indexed page title, description, canonical, route, content, or sitemap rule was changed.
