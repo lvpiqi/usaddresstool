@@ -24,7 +24,7 @@ const section = (
   paragraphs: { zh, en, ja }
 });
 
-const updatedAt = text("2026年3月31日", "March 31, 2026", "2026年3月31日");
+const updatedAt = text("2026年12月28日", "December 28, 2026", "2026年12月28日");
 
 export const legalPages: Record<"about" | "privacy" | "terms" | "cookies", LegalPage> = {
   about: {
@@ -64,6 +64,21 @@ export const legalPages: Record<"about" | "privacy" | "terms" | "cookies", Legal
         [
           "このサイトの結果は、配送保証や本人確認よりも、項目構造、地域フィルター、住所形式の確認を目的としています。",
           "本番利用では、独自の住所検証、リスク管理、コンプライアンス手順を追加してください。"
+        ]
+      ),
+      section(
+        text("联系我们", "Contact us", "お問い合わせ"),
+        [
+          "如果你对地址数据质量、页面错误、合规问题或合作有任何反馈，可以通过电子邮箱 km3266899@gmail.com 与站长联系。",
+          "我们会在收到邮件后尽快核对并处理相关反馈。"
+        ],
+        [
+          "If you have feedback about address data quality, page issues, compliance inquiries, or partnerships, please contact us by email at km3266899@gmail.com.",
+          "We review incoming messages and respond as soon as practical."
+        ],
+        [
+          "住所データの品質、ページの不具合、コンプライアンスに関するお問い合わせは、メール（km3266899@gmail.com）までご連絡ください。",
+          "内容を確認のうえ、順次対応いたします。"
         ]
       )
     ]
@@ -108,18 +123,24 @@ export const legalPages: Record<"about" | "privacy" | "terms" | "cookies", Legal
         ]
       ),
       section(
-        text("第三方服务", "Third-party services", "第三者サービス"),
+        text("第三方服务与广告（含 Google AdSense）", "Third-party services and advertising (including Google AdSense)", "第三者サービスと広告（Google AdSense を含む）"),
         [
-          "截至 2026 年 3 月 31 日，核心地址生成流程不依赖第三方广告 Cookie。",
-          "如果未来接入统计、广告、客服组件或其他第三方服务，我们会先更新隐私政策和 Cookie 政策。"
+          "本站已接入或准备使用 Google AdSense 等第三方广告服务来维持站点免费运营。包括 Google 在内的第三方供应商可能会使用 Cookie 或类似识别技术，根据你此前访问本站或其他网站的记录来投放广告。",
+          "Google 使用广告 Cookie，可让 Google 及其合作伙伴根据你对本站及互联网上其他网站的访问记录向你展示广告。",
+          "你可以随时访问 Google 广告设置（https://adssettings.google.com）停用个性化广告，也可通过 https://www.aboutads.info/choices/ 管理部分第三方供应商的个性化广告偏好，或查看 Google 广告隐私与条款说明（https://policies.google.com/technologies/ads）。",
+          "如对本隐私政策有任何疑问，请联系电子邮箱 km3266899@gmail.com。"
         ],
         [
-          "As of March 31, 2026, the core address generator does not rely on third-party advertising cookies.",
-          "If analytics, advertising, support widgets, or other third-party services are added later, the policy pages will be updated first."
+          "This site integrates or prepares to serve third-party advertising services, including Google AdSense, to keep the tools free to use. Third-party vendors, including Google, may use cookies or similar technologies to serve ads based on your prior visits to this site or other websites.",
+          "Google's use of advertising cookies enables it and its partners to serve ads to you based on your visit to this site and/or other sites on the Internet.",
+          "You may opt out of personalized advertising at any time by visiting Google Ads Settings (https://adssettings.google.com) or learn more about third-party vendor opt-out options at https://www.aboutads.info/choices/. For details on how Google uses information from partner sites, see https://policies.google.com/technologies/ads.",
+          "If you have any questions about this Privacy Policy, please contact us at km3266899@gmail.com."
         ],
         [
-          "2026 年 3 月 31 日時点で、主要な住所生成フローは第三者広告 Cookie に依存していません。",
-          "将来、分析、広告、サポートウィジェット、その他の外部サービスを追加する場合は、先にポリシーを更新します。"
+          "当サイトは無料運営を維持するため、Google AdSense を含む第三者配信の広告サービスを利用または導入しています。Google を含む第三者配信事業者は、当サイトや他サイトへの過去のアクセス情報に基づき、Cookie や類似技術を使用して広告を配信する場合があります。",
+          "Google が広告 Cookie を使用することにより、当サイトや他のサイトへのアクセス情報に基づいて適切な広告が表示されることがあります。",
+          "パーソナライズ広告は Google の広告設定（https://adssettings.google.com）からいつでも無効にできます。また、第三者配信事業者の Cookie 利用については https://www.aboutads.info/choices/、Google の広告におけるデータ利用の詳細は https://policies.google.com/technologies/ads をご確認ください。",
+          "プライバシーポリシーに関するお問い合わせは、km3266899@gmail.com までご連絡ください。"
         ]
       )
     ]
@@ -232,6 +253,21 @@ export const legalPages: Record<"about" | "privacy" | "terms" | "cookies", Legal
         [
           "現在のリリースでは、利用者が明示的に保存した住所結果をブラウザのローカル保存に保持します。",
           "共有リンクを開くと、国、地域、seed を復元するために URL パラメータも読み込みます。"
+        ]
+      ),
+      section(
+        text("第三方广告与性能 Cookie", "Third-party advertising and performance cookies", "第三者広告および性能に関する Cookie"),
+        [
+          "本站页面接入了 Google AdSense 广告脚本。Google 及相关广告合作伙伴可能会在你的浏览器中设置或读取 Cookie、网络信标或类似技术，用于广告投放、频次控制、反欺诈检测和效果衡量。",
+          "你可以访问 https://adssettings.google.com 调整个性化广告偏好，或查阅 https://policies.google.com/technologies/ads 了解 Google 如何使用广告 Cookie。"
+        ],
+        [
+          "Pages on this site load the Google AdSense script. Google and its advertising partners may set or read cookies, web beacons, or similar technologies in your browser for ad delivery, frequency capping, fraud prevention, and measurement.",
+          "You can manage personalized ad preferences at https://adssettings.google.com or review how Google uses advertising cookies at https://policies.google.com/technologies/ads."
+        ],
+        [
+          "当サイトのページでは Google AdSense スクリプトを読み込んでいます。Google および広告パートナーは、広告配信、表示回数の制御、不正防止、効果測定のためにブラウザの Cookie や類似技術を設定・参照する場合があります。",
+          "パーソナライズ広告の設定は https://adssettings.google.com から変更でき、Google による広告 Cookie の利用詳細は https://policies.google.com/technologies/ads で確認できます。"
         ]
       ),
       section(

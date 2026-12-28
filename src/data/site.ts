@@ -9,11 +9,39 @@ export const primaryCountrySlug = "us";
 
 export const localeMeta: Record<
   Locale,
-  { label: string; htmlLang: string; basePath: string }
+  {
+    label: string;
+    badgeCode: string;
+    shortLabel: string;
+    nativeLabel: string;
+    htmlLang: string;
+    basePath: string;
+  }
 > = {
-  zh: { label: "中文", htmlLang: "zh-CN", basePath: "" },
-  en: { label: "English", htmlLang: "en", basePath: "/en" },
-  ja: { label: "日本語", htmlLang: "ja", basePath: "/ja" }
+  zh: {
+    label: "中文",
+    badgeCode: "CN",
+    shortLabel: "中文",
+    nativeLabel: "简体中文",
+    htmlLang: "zh-CN",
+    basePath: ""
+  },
+  en: {
+    label: "English",
+    badgeCode: "EN",
+    shortLabel: "EN",
+    nativeLabel: "English",
+    htmlLang: "en",
+    basePath: "/en"
+  },
+  ja: {
+    label: "日本語",
+    badgeCode: "JA",
+    shortLabel: "日本語",
+    nativeLabel: "日本語",
+    htmlLang: "ja",
+    basePath: "/ja"
+  }
 };
 
 export const siteConfig = {

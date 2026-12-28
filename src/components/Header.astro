@@ -1,4 +1,5 @@
 ---
+import { getHeaderNavigation } from "../data/navigation";
 import {
   getCountryPath,
   getHomePath,
@@ -8,7 +9,6 @@ import {
   siteConfig,
   type Locale
 } from "../data/site";
-import { countries } from "../data/countries";
 
 interface Props {
   locale: Locale;
@@ -18,41 +18,27 @@ interface Props {
 }
 
 const { locale, alternatePaths, currentCountrySlug, currentSpecialPage } = Astro.props;
+const currentPath = Astro.url.pathname;
 
-const navLabels = {
-  zh: {
-    more: "更多地址",
-    saved: "已保存",
-    taxFree: "美国免税州",
-    tagline: siteConfig.domain,
-    primaryNav: "主导航",
-    languageSwitch: "语言切换"
-  },
-  en: {
-    more: "More addresses",
-    saved: "Saved",
-    taxFree: "US tax-free",
-    tagline: siteConfig.domain,
-    primaryNav: "Primary navigation",
-    languageSwitch: "Language switcher"
-  },
-  ja: {
-    more: "その他の住所",
-    saved: "保存済み",
-    taxFree: "US 免税州",
-    tagline: siteConfig.domain,
-    primaryNav: "メインナビゲーション",
-    languageSwitch: "言語切替"
-  }
-}[locale];
+const {
+  copy,
+  primaryCountryRecords,
+  moreDesktopCountries,
+  moreDesktopGroups,
+  moreDesktopActive,
+  mobileRegionGroups,
+  mobileQuickLinks,
+  savedHref
+} = getHeaderNavigation({
+  locale,
+  currentPath,
+  currentCountrySlug,
+  currentSpecialPage
+});
 
-const primaryCountries = ["us", "jp", "ca"];
-const primaryCountryRecords = primaryCountries
-  .map((slug) => countries.find((country) => country.slug === slug))
-  .filter(Boolean);
-const moreCountries = countries.filter((country) => !primaryCountries.includes(country.slug));
-const moreActive =
-  currentCountrySlug !== undefined && !primaryCountries.includes(currentCountrySlug);
+const currentLocaleMeta = localeMeta[locale];
+const moreMenuId = `mobile-more-menu-${locale}`;
+const langMenuId = `header-lang-menu-${locale}`;
 ---
 
 <header class="site-header">
@@ -61,80 +47,235 @@ const moreActive =
       <span class="site-logo__mark">US</span>
       <span class="site-logo__copy">
         <strong>{siteConfig.name}</strong>
-        <small>{navLabels.tagline}</small>
+        <small>{siteConfig.domain}</small>
       </span>
     </a>
 
-    <nav class="site-nav site-nav--tools" aria-label={navLabels.primaryNav}>
-      {primaryCountryRecords.map((country, index) =>
-        country ? (
-          <Fragment>
+    <nav class="site-nav site-nav--tools" aria-label={copy.primaryNav}>
+      {primaryCountryRecords.map((country, index) => (
+        <Fragment>
+          <a
+            href={getCountryPath(locale, country.slug)}
+            class:list={{
+              "site-nav__link": true,
+              "site-nav__link--active": currentCountrySlug === country.slug
+            }}
+          >
+            {country.name[locale]}
+          </a>
+
+          {index === 0 ? (
             <a
-              href={getCountryPath(locale, country.slug)}
+              href={getTaxFreePath(locale)}
               class:list={{
                 "site-nav__link": true,
-                "site-nav__link--active": currentCountrySlug === country.slug
+                "site-nav__link--active": currentSpecialPage === "tax-free"
               }}
             >
-              {country.name[locale]}
+              {copy.taxFreeDesktop}
             </a>
+          ) : null}
+        </Fragment>
+      ))}
 
-            {index === 0 ? (
-              <a
-                href={getTaxFreePath(locale)}
-                class:list={{
-                  "site-nav__link": true,
-                  "site-nav__link--active": currentSpecialPage === "tax-free"
-                }}
-              >
-                {navLabels.taxFree}
-              </a>
-            ) : null}
-          </Fragment>
-        ) : null
-      )}
+      {moreDesktopCountries.length ? (
+        <details
+          data-nav-more
+          class:list={{
+            "site-nav__dropdown": true,
+            "site-nav__dropdown--active": moreDesktopActive
+          }}
+        >
+          <summary class="site-nav__link">{copy.moreDesktop}</summary>
+          <div class="site-nav__menu site-nav__menu--grouped" data-nav-more-menu>
+            {moreDesktopGroups.map((group) => (
+              <div class="site-nav__menu-group">
+                <div class="site-nav__menu-group-title">{group.title}</div>
+                <div class="site-nav__menu-grid">
+                  {group.items.map((item) => (
+                    <a
+                      href={item.href}
+                      class:list={{
+                        "site-nav__menu-link": true,
+                        "site-nav__menu-link--active": item.active
+                      }}
+                      aria-current={item.active ? "page" : undefined}
+                    >
+                      <span class="site-nav__menu-label">{item.label}</span>
+                      {item.badge ? (
+                        <span class="site-nav__menu-code" aria-hidden="true">
+                          {item.badge}
+                        </span>
+                      ) : null}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </details>
+      ) : null}
 
-      <details
-        data-nav-more
-        class:list={{
-          "site-nav__dropdown": true,
-          "site-nav__dropdown--active": moreActive
-        }}
-      >
-        <summary class="site-nav__link">{navLabels.more}</summary>
-        <div class="site-nav__menu" data-nav-more-menu>
-          {moreCountries.map((country) => (
-            <a
-              href={getCountryPath(locale, country.slug)}
-              class:list={{
-                "site-nav__menu-link": true,
-                "site-nav__menu-link--active": currentCountrySlug === country.slug
-              }}
-            >
-              {country.name[locale]}
-            </a>
-          ))}
-        </div>
-      </details>
-
-      <a href="#saved-addresses" class="site-nav__link site-nav__link--saved">
-        <span data-saved-address-link data-label={navLabels.saved}>{`${navLabels.saved} (0)`}</span>
+      <a href={savedHref} class="site-nav__link site-nav__link--saved">
+        <span data-saved-address-link data-label={copy.savedDesktop}>{`${copy.savedDesktop} (0)`}</span>
       </a>
     </nav>
 
-    <div class="language-switch" aria-label={navLabels.languageSwitch}>
-      {locales.map((code) => (
-        <a
-          href={alternatePaths?.[code] ?? getHomePath(code)}
-          class:list={{
-            "language-switch__link": true,
-            "language-switch__link--active": locale === code
-          }}
-          lang={localeMeta[code].htmlLang}
+    <div class="site-header__actions">
+      <div
+        class="site-lang-switcher"
+        data-header-menu="lang"
+        data-open="false"
+        aria-label={copy.languageSwitch}
+      >
+        <button
+          type="button"
+          class="site-mobile-btn site-lang-switcher__trigger"
+          data-header-toggle="lang"
+          aria-expanded="false"
+          aria-controls={langMenuId}
+          aria-haspopup="true"
         >
-          {localeMeta[code].label}
-        </a>
-      ))}
+          <span class="site-lang-switcher__trigger-code">
+            {currentLocaleMeta.badgeCode ?? locale.toUpperCase()}
+          </span>
+          <span class="site-lang-switcher__trigger-full">
+            {currentLocaleMeta.nativeLabel ?? currentLocaleMeta.label}
+          </span>
+          <span class="site-lang-switcher__trigger-short">
+            {currentLocaleMeta.shortLabel ?? currentLocaleMeta.label}
+          </span>
+          <svg
+            class="site-mobile-btn__caret"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path d="m5.5 7.5 4.5 5 4.5-5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+
+        <div id={langMenuId} class="language-switch site-lang-switcher__menu" data-header-panel="lang">
+          <div class="site-lang-switcher__title" aria-hidden="true">{copy.chooseLanguage}</div>
+          {locales.map((code) => {
+            const meta = localeMeta[code];
+            const isActive = locale === code;
+            return (
+              <a
+                href={alternatePaths?.[code] ?? getHomePath(code)}
+                class:list={{
+                  "language-switch__link": true,
+                  "language-switch__link--active": isActive
+                }}
+                lang={meta.htmlLang}
+                aria-current={isActive ? "page" : undefined}
+              >
+                <span class="site-lang-switcher__item-main">
+                  <span class="site-lang-switcher__code">
+                    {meta.badgeCode ?? code.toUpperCase()}
+                  </span>
+                  <span class="site-lang-switcher__label">
+                    {meta.nativeLabel ?? meta.label}
+                  </span>
+                </span>
+                {isActive ? (
+                  <span class="site-lang-switcher__check" aria-hidden="true">✓</span>
+                ) : null}
+              </a>
+            );
+          })}
+        </div>
+      </div>
+
+      <div class="site-mobile-more" data-header-menu="more" data-open="false">
+        <button
+          type="button"
+          class="site-mobile-btn site-mobile-more__trigger"
+          data-header-toggle="more"
+          aria-expanded="false"
+          aria-controls={moreMenuId}
+          aria-haspopup="true"
+        >
+          <svg
+            class="site-mobile-btn__hamburger"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            aria-hidden="true"
+          >
+            <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
+          </svg>
+          <span>{copy.moreMobile}</span>
+        </button>
+
+        <nav
+          id={moreMenuId}
+          class="site-mobile-more__panel"
+          data-header-panel="more"
+          aria-label={copy.mobileNav}
+        >
+          {mobileRegionGroups.map((group) => (
+            <div class="mobile-nav-group">
+              <div class="mobile-nav-group__head">
+                <span class="mobile-nav-group__title">{group.title}</span>
+                {group.tag ? <span class="mobile-nav-group__tag">{group.tag}</span> : null}
+              </div>
+              <div class="mobile-nav-grid">
+                {group.items.map((item) => (
+                  <a
+                    href={item.href}
+                    class:list={{
+                      "mobile-nav-card": true,
+                      "mobile-nav-card--active": item.active
+                    }}
+                    aria-current={item.active ? "page" : undefined}
+                  >
+                    <span class="mobile-nav-card__label">{item.label}</span>
+                    {item.badge ? (
+                      <span
+                        class:list={{
+                          "mobile-nav-card__badge": true,
+                          "mobile-nav-card__badge--highlight": item.badgeVariant === "highlight"
+                        }}
+                      >
+                        {item.badge}
+                      </span>
+                    ) : null}
+                  </a>
+                ))}
+              </div>
+            </div>
+          ))}
+
+          <div class="mobile-nav-group">
+            <div class="mobile-nav-group__head">
+              <span class="mobile-nav-group__title">{copy.quickTitle}</span>
+            </div>
+            <div class="mobile-nav-grid">
+              {mobileQuickLinks.map((item) => (
+                <a
+                  href={item.href}
+                  class:list={{
+                    "mobile-nav-card": true,
+                    "mobile-nav-card--quick": true,
+                    "mobile-nav-card--saved": Boolean(item.isSaved),
+                    "mobile-nav-card--active": item.active
+                  }}
+                  aria-current={item.active ? "page" : undefined}
+                >
+                  <span class="mobile-nav-card__label">{item.label}</span>
+                  {item.isSaved ? (
+                    <span class="mobile-nav-card__count" data-saved-address-count>0</span>
+                  ) : null}
+                </a>
+              ))}
+            </div>
+          </div>
+        </nav>
+      </div>
     </div>
   </div>
 </header>

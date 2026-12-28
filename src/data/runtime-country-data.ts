@@ -1,9 +1,13 @@
+import { auGeneratedAddresses } from "./au-generated";
 import { caGeneratedAddresses } from "./ca-generated";
+import { deGeneratedAddresses } from "./de-generated";
 import { hkGeneratedAddresses } from "./hk-generated";
 import type { AddressRecord, CountryRecord, RegionRecord } from "./countries";
 import { inGeneratedAddresses } from "./in-generated";
 import type { Locale } from "./site";
 import { jpGeneratedAddresses } from "./jp-generated";
+import { sgGeneratedAddresses } from "./sg-generated";
+import { twGeneratedAddresses } from "./tw-generated";
 import { ukGeneratedAddresses } from "./uk-generated";
 import { usGeneratedAddresses } from "./us-generated";
 
@@ -17,16 +21,24 @@ const addressOverrides: Record<string, AddressRecord[]> = {
   ca: caGeneratedAddresses as AddressRecord[],
   in: inGeneratedAddresses as AddressRecord[],
   us: usGeneratedAddresses as AddressRecord[],
-  jp: jpGeneratedAddresses as AddressRecord[]
+  jp: jpGeneratedAddresses as AddressRecord[],
+  tw: twGeneratedAddresses as AddressRecord[],
+  sg: sgGeneratedAddresses as AddressRecord[],
+  au: auGeneratedAddresses as AddressRecord[],
+  de: deGeneratedAddresses as AddressRecord[]
 };
 const syntheticVariantCountByCountry: Partial<Record<CountryRecord["slug"], number>> = {};
 const runtimeVariantSlotsByCountry: Partial<Record<CountryRecord["slug"], number>> = {
-  us: 4,
-  hk: 5,
-  uk: 5,
-  jp: 5,
-  ca: 5,
-  in: 5
+  us: 1,
+  hk: 1,
+  uk: 1,
+  jp: 1,
+  ca: 1,
+  in: 1,
+  tw: 1,
+  sg: 1,
+  au: 1,
+  de: 1
 };
 const expandedAddressCache = new Map<string, AddressRecord[]>();
 

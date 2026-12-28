@@ -36,6 +36,18 @@ export interface GeneratedAddressRecord {
   fullAddress: string;
   latitude: number;
   longitude: number;
+  displayVariants?: Record<
+    "zhHant" | "en",
+    {
+      lastName: string;
+      firstName: string;
+      genderLabel: string;
+      street: string;
+      city: string;
+      stateFullName: string;
+      fullAddress: string;
+    }
+  >;
 }
 
 interface NameBank {
@@ -77,11 +89,33 @@ const indianNameBank: NameBank = {
   last: ["Sharma", "Patel", "Singh", "Gupta", "Rao", "Kapoor"]
 };
 
+const taiwanNameBank: NameBank = {
+  male: ["Chih-Ming", "Chia-Hao", "Po-Han", "Yu-Ting", "Cheng-Yu", "Wei-Ting"],
+  female: ["Ya-Ting", "Yi-Chun", "Shu-Fen", "Chia-Ying", "Pei-Shan", "Yu-Hsuan"],
+  last: ["Chen", "Lin", "Huang", "Chang", "Lee", "Wang", "Wu", "Liu", "Tsai", "Yang"]
+};
+
+const singaporeNameBank: NameBank = {
+  male: ["Wei Ming", "Jun Jie", "Daniel", "Ryan", "Amir", "Arjun"],
+  female: ["Shu Ting", "Hui Min", "Rachel", "Chloe", "Nurul", "Priya"],
+  last: ["Tan", "Lim", "Lee", "Ng", "Ong", "Wong", "Goh", "Chua", "Koh", "Teo"]
+};
+
+const germanNameBank: NameBank = {
+  male: ["Lukas", "Leon", "Maximilian", "Paul", "Jonas", "Felix", "Tim", "Niklas"],
+  female: ["Hannah", "Mia", "Emma", "Sofia", "Emilia", "Lina", "Marie", "Lena"],
+  last: ["Müller", "Schmidt", "Schneider", "Fischer", "Weber", "Meyer", "Wagner", "Becker"]
+};
+
 const nameBankByCountryCode: Record<string, NameBank> = {
   US: westernNameBank,
   UK: westernNameBank,
   CA: westernNameBank,
+  AU: westernNameBank,
   HK: hongKongNameBank,
+  TW: taiwanNameBank,
+  SG: singaporeNameBank,
+  DE: germanNameBank,
   JP: japaneseNameBank,
   IN: indianNameBank
 };
@@ -207,6 +241,14 @@ function getFallbackPhoneTemplate(countryCode: string) {
       return "+852 2000 0000";
     case "IN":
       return "+91 22 2000 0000";
+    case "TW":
+      return "+886 912-000-000";
+    case "SG":
+      return "+65 8100 0000";
+    case "AU":
+      return "+61 412 000 000";
+    case "DE":
+      return "+49 151 20000000";
     default:
       return "+1 212-555-0100";
   }
@@ -260,6 +302,30 @@ function buildIndiaPhone(regionCode: string | undefined, seed: string) {
   return `+91 ${areaCode} ${fillDigitGroup("2000", random)} ${fillDigitGroup("0000", random)}`;
 }
 
+function buildTaiwanPhone(seed: string) {
+  const random = createSeededRandom(`phone:tw:${seed}`);
+  const prefix = pickRandom(["910", "912", "921", "932", "952", "963", "972", "988"], random) ?? "912";
+  return `+886 ${prefix}-${fillDigitGroup("200", random)}-${fillDigitGroup("000", random)}`;
+}
+
+function buildSingaporePhone(seed: string) {
+  const random = createSeededRandom(`phone:sg:${seed}`);
+  const lead = random() > 0.5 ? "8" : "9";
+  return `+65 ${lead}${fillDigitGroup("200", random)} ${fillDigitGroup("0000", random)}`;
+}
+
+function buildAustraliaPhone(seed: string) {
+  const random = createSeededRandom(`phone:au:${seed}`);
+  const prefix = pickRandom(["401", "412", "421", "432", "451", "478", "481"], random) ?? "412";
+  return `+61 ${prefix} ${fillDigitGroup("200", random)} ${fillDigitGroup("000", random)}`;
+}
+
+function buildGermanyPhone(seed: string) {
+  const random = createSeededRandom(`phone:de:${seed}`);
+  const prefix = pickRandom(["151", "152", "160", "170", "171", "176"], random) ?? "151";
+  return `+49 ${prefix} ${fillDigitGroup("2000", random)}${fillDigitGroup("0000", random)}`;
+}
+
 function buildPhone(
   template: string | undefined,
   countryCode: string,
@@ -279,6 +345,14 @@ function buildPhone(
       return buildHongKongPhone(seed);
     case "IN":
       return buildIndiaPhone(regionCode, seed);
+    case "TW":
+      return buildTaiwanPhone(seed);
+    case "SG":
+      return buildSingaporePhone(seed);
+    case "AU":
+      return buildAustraliaPhone(seed);
+    case "DE":
+      return buildGermanyPhone(seed);
     default:
       break;
   }
@@ -306,7 +380,7 @@ function getNameBank(countryCode: string) {
 }
 
 function shouldForceEnglishResultLocale(country: CountryRecord) {
-  return ["US", "CA", "UK", "IN"].includes(country.code);
+  return ["US", "CA", "UK", "IN", "SG", "AU", "DE"].includes(country.code);
 }
 
 function getLocalizedField(
@@ -378,6 +452,16 @@ function buildFullAddress(
       return `〒${entry.postalCode} ${regionName}${city}${district ?? ""}${street}, ${countryName}`;
     case "UK":
       return [street, city, regionName, entry.postalCode, countryName]
+        .filter(Boolean)
+        .join(", ");
+    case "SG":
+      return [street, `Singapore ${entry.postalCode}`].filter(Boolean).join(", ");
+    case "AU":
+      return [street, city, `${entry.regionCode} ${entry.postalCode}`, countryName]
+        .filter(Boolean)
+        .join(", ");
+    case "DE":
+      return [street, `${entry.postalCode} ${city}`, countryName]
         .filter(Boolean)
         .join(", ");
     default:
@@ -466,6 +550,135 @@ export function generateAddress({
     entry.districtLocalized,
     resultLocale
   );
+
+  const hkRegionZhHantMap: Record<string, string> = {
+    HKI: "香港島",
+    KOW: "九龍",
+    NT: "新界"
+  };
+  const hkNameZhHantMap: Record<string, string> = {
+    Chan: "陳",
+    Wong: "黃",
+    Lee: "李",
+    Lam: "林",
+    Cheung: "張",
+    Ng: "吳",
+    Lau: "劉",
+    Chow: "周",
+    "Ka Ming": "家明",
+    "Jun Ho": "俊豪",
+    "Chi Wai": "志偉",
+    "Wing Lok": "永樂",
+    "Ho Yin": "浩賢",
+    "Tsz Chun": "子俊",
+    "Mei Ling": "美玲",
+    "Siu Yan": "曉欣",
+    "Wing Sze": "詠詩",
+    "Hoi Lam": "海嵐",
+    "Ka Yan": "嘉欣",
+    "Oi Kwan": "靄君"
+  };
+
+  if (country.code === "HK" || country.code === "TW") {
+    const isTw = country.code === "TW";
+    const twRegionZhHantMap: Record<string, string> = {
+      TPE: "臺北市",
+      NWT: "新北市",
+      TXG: "臺中市",
+      KHH: "高雄市",
+      TAO: "桃園市",
+      TNN: "臺南市"
+    };
+    const twNameZhHantMap: Record<string, string> = {
+      Chen: "陳",
+      Lin: "林",
+      Huang: "黃",
+      Chang: "張",
+      Lee: "李",
+      Wang: "王",
+      Wu: "吳",
+      Liu: "劉",
+      Tsai: "蔡",
+      Yang: "楊",
+      "Chih-Ming": "志明",
+      "Chia-Hao": "家豪",
+      "Po-Han": "柏翰",
+      "Yu-Ting": "宇廷",
+      "Cheng-Yu": "承宇",
+      "Wei-Ting": "威廷",
+      "Ya-Ting": "雅婷",
+      "Yi-Chun": "怡君",
+      "Shu-Fen": "淑芬",
+      "Chia-Ying": "佳穎",
+      "Pei-Shan": "佩珊",
+      "Yu-Hsuan": "宇軒"
+    };
+    const regionMap = isTw ? twRegionZhHantMap : hkRegionZhHantMap;
+    const nameMap = isTw ? twNameZhHantMap : hkNameZhHantMap;
+    const streetZh = getLocalizedField(entry.street, entry.streetLocalized, "zh");
+    const streetEn = getLocalizedField(entry.street, entry.streetLocalized, "en");
+    const cityZh = getLocalizedField(entry.city, entry.cityLocalized, "zh");
+    const cityEn = getLocalizedField(entry.city, entry.cityLocalized, "en");
+    const regionZh = regionMap[entry.regionCode] ?? regionName;
+    const regionEn = getRuntimeRegionName(country, entry.regionCode, "en", profile);
+    const fullZh =
+      entry.fullAddress.zh ||
+      (isTw
+        ? `${entry.postalCode} ${regionZh}${cityZh}${streetZh}`
+        : `${regionZh}${cityZh}${streetZh}`);
+    const fullEn =
+      entry.fullAddress.en ||
+      (isTw
+        ? [streetEn, cityEn, `${regionEn} ${entry.postalCode}`, "Taiwan"].filter(Boolean).join(", ")
+        : [streetEn, cityEn, regionEn, "Hong Kong"].filter(Boolean).join(", "));
+    const lastNameZh = nameMap[lastName] ?? lastName;
+    const firstNameZh = nameMap[firstName] ?? firstName;
+    const genderZh = gender === "female" ? "女" : "男";
+    const genderEn = gender === "female" ? "Female" : "Male";
+
+    return {
+      seed: resolvedSeed,
+      sourceEntryId: entry.id,
+      countrySlug: country.slug,
+      countryCode: country.code,
+      countryName: country.name[resultLocale],
+      regionCode: entry.regionCode,
+      regionName: regionZh,
+      lastName: lastNameZh,
+      firstName: firstNameZh,
+      gender,
+      phone,
+      email: buildEmail(firstName, lastName, country.slug, resolvedSeed),
+      street: streetZh,
+      city: cityZh,
+      district: cityZh,
+      stateFullName: regionZh,
+      postalCode: entry.postalCode,
+      fullAddress: fullZh,
+      latitude: entry.latitude,
+      longitude: entry.longitude,
+      displayVariants: {
+        zhHant: {
+          lastName: lastNameZh,
+          firstName: firstNameZh,
+          genderLabel: genderZh,
+          street: streetZh,
+          city: cityZh,
+          stateFullName: regionZh,
+          fullAddress: fullZh
+        },
+        en: {
+          lastName,
+          firstName,
+          genderLabel: genderEn,
+          street: streetEn,
+          city: cityEn,
+          stateFullName: regionEn,
+          fullAddress: fullEn
+        }
+      }
+    };
+  }
 
   return {
     seed: resolvedSeed,

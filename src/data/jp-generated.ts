@@ -1,587 +1,3075 @@
-import type { AddressRecord, RegionRecord } from "./countries";
-import type { LocalizedText } from "./site";
+import {
+  buildCompactJapanAddresses,
+  text,
+  type CompactJapanTuple
+} from "./generated-country-utils";
+import type { RegionRecord } from "./countries";
 
-type JapanRegionCode =
-  | "TOKYO"
-  | "KANAGAWA"
-  | "AICHI"
-  | "OSAKA"
-  | "KYOTO"
-  | "HYOGO"
-  | "HOKKAIDO"
-  | "FUKUOKA";
-
-interface StreetSeed {
-  slug: string;
-  streetEn: string;
-  streetNative: string;
-}
-
-interface LocalitySeed {
-  slug: string;
-  cityEn: string;
-  cityNative: string;
-  districtEn?: string;
-  districtNative?: string;
-  postalCode: string;
-  latitude: number;
-  longitude: number;
-  streets: StreetSeed[];
-}
-
-interface RegionSeed {
-  code: JapanRegionCode;
-  name: LocalizedText;
-  localities: LocalitySeed[];
-}
-
-const text = (zh: string, en: string, ja: string): LocalizedText => ({ zh, en, ja });
-
-const localizedNative = (english: string, native: string): LocalizedText =>
-  text(native, english, native);
-
-const localizedMaybeNative = (
-  english: string,
-  native?: string
-): LocalizedText | undefined => {
-  if (native === undefined) {
-    return undefined;
-  }
-
-  return text(native, english, native);
-};
-
-const defaultRecipient = text("测试收件人", "Test Receiver", "テスト受取人");
-
-function locality(
-  slug: string,
-  cityEn: string,
-  cityNative: string,
-  districtEn: string | undefined,
-  districtNative: string | undefined,
-  postalCode: string,
-  latitude: number,
-  longitude: number,
-  streets: Array<[string, string, string]>
-): LocalitySeed {
-  return {
-    slug,
-    cityEn,
-    cityNative,
-    districtEn,
-    districtNative,
-    postalCode,
-    latitude,
-    longitude,
-    streets: streets.map(([streetSlug, streetEn, streetNative]) => ({
-      slug: streetSlug,
-      streetEn,
-      streetNative
-    }))
-  };
-}
-
-function buildFullAddress(
-  regionName: LocalizedText,
-  locality: LocalitySeed,
-  street: StreetSeed
-): LocalizedText {
-  const englishParts = [
-    street.streetEn,
-    locality.districtEn,
-    locality.cityEn,
-    `${regionName.en} ${locality.postalCode}`,
-    "Japan"
-  ].filter(Boolean);
-
-  const nativeCore = `${regionName.ja}${locality.cityNative}${locality.districtNative ?? ""}${street.streetNative}`;
-
-  return text(
-    `〒${locality.postalCode} ${regionName.zh}${locality.cityNative}${locality.districtNative ?? ""}${street.streetNative}, 日本`,
-    englishParts.join(", "),
-    `〒${locality.postalCode} ${nativeCore}, 日本`
-  );
-}
-
-function offsetCoordinate(base: number, index: number, offset: number) {
-  return Number((base + index * offset).toFixed(6));
-}
-
-const regionSeeds: RegionSeed[] = [
-  {
-    code: "TOKYO",
-    name: text("东京都", "Tokyo", "東京都"),
-    localities: [
-      locality("shinjuku", "Tokyo", "", "Shinjuku", "新宿区", "160-0022", 35.6938, 139.7034, [
-        ["shinjuku", "3-14 Shinjuku", "新宿3-14"],
-        ["kabukicho", "1-20 Kabukicho", "歌舞伎町1-20"],
-        ["nishi-shinjuku", "2-8 Nishi-Shinjuku", "西新宿2-8"]
-      ]),
-      locality("shibuya", "Tokyo", "", "Shibuya", "渋谷区", "150-0041", 35.6618, 139.7041, [
-        ["jinnan", "1-2 Jinnan", "神南1-2"],
-        ["dogenzaka", "2-21 Dogenzaka", "道玄坂2-21"],
-        ["jingumae", "1-19 Jingumae", "神宮前1-19"]
-      ]),
-      locality("minato", "Tokyo", "", "Minato", "港区", "106-0032", 35.6628, 139.731, [
-        ["roppongi", "4-2 Roppongi", "六本木4-2"],
-        ["shibakoen", "2-1 Shibakoen", "芝公園2-1"],
-        ["azabudai", "1-6 Azabudai", "麻布台1-6"]
-      ]),
-      locality("chiyoda", "Tokyo", "", "Chiyoda", "千代田区", "100-0005", 35.6812, 139.7671, [
-        ["marunouchi", "1-1 Marunouchi", "丸の内1-1"],
-        ["yurakucho", "2-3 Yurakucho", "有楽町2-3"],
-        ["kudanminami", "1-6 Kudanminami", "九段南1-6"]
-      ]),
-      locality("setagaya", "Tokyo", "", "Setagaya", "世田谷区", "154-0004", 35.6436, 139.6692, [
-        ["sangenjaya", "4-1 Sangenjaya", "三軒茶屋4-1"],
-        ["kitazawa", "2-29 Kitazawa", "北沢2-29"],
-        ["futako", "1-7 Futako", "二子1-7"]
-      ]),
-      locality("taito", "Tokyo", "", "Taito", "台東区", "111-0032", 35.712, 139.7967, [
-        ["asakusa", "1-1 Asakusa", "浅草1-1"],
-        ["ueno", "4-7 Ueno", "上野4-7"],
-        ["kuramae", "2-18 Kuramae", "蔵前2-18"]
-      ]),
-      locality("hachioji", "Hachioji", "八王子市", undefined, undefined, "192-0083", 35.6556, 139.3389, [
-        ["asahicho", "1-1 Asahicho", "旭町1-1"],
-        ["myojincho", "5-6 Myojincho", "明神町5-6"],
-        ["minamino", "2-3 Minamino", "みなみ野2-3"]
-      ]),
-      locality("machida", "Machida", "町田市", undefined, undefined, "194-0013", 35.5438, 139.4455, [
-        ["haramachida", "1-1 Haramachida", "原町田1-1"],
-        ["tamagawagakuen", "3-8 Tamagawagakuen", "玉川学園3-8"],
-        ["minamimachida", "2-12 Minamimachida", "南町田2-12"]
-      ]),
-      locality("mitaka", "Mitaka", "三鷹市", undefined, undefined, "181-0013", 35.6835, 139.5596, [
-        ["shimorenjaku", "1-1 Shimorenjaku", "下連雀1-1"],
-        ["kamirenjaku", "3-5 Kamirenjaku", "上連雀3-5"],
-        ["osawa", "2-7 Osawa", "大沢2-7"]
-      ]),
-      locality("chofu", "Chofu", "調布市", undefined, undefined, "182-0026", 35.6519, 139.5434, [
-        ["kojimacho", "1-1 Kojimacho", "小島町1-1"],
-        ["fuda", "5-31 Fuda", "布田5-31"],
-        ["sengawacho", "1-34 Sengawacho", "仙川町1-34"]
-      ])
-    ]
-  },
-  {
-    code: "KANAGAWA",
-    name: text("神奈川县", "Kanagawa", "神奈川県"),
-    localities: [
-      locality("yokohama-naka", "Yokohama", "横浜市", "Naka Ward", "中区", "231-0005", 35.4475, 139.6423, [
-        ["bashamichi", "4-45 Bashamichi", "馬車道4-45"],
-        ["yamashitacho", "10 Yamashitacho", "山下町10"],
-        ["nihonodori", "11 Nihonodori", "日本大通11"]
-      ]),
-      locality("yokohama-nishi", "Yokohama", "横浜市", "Nishi Ward", "西区", "220-0011", 35.466, 139.6227, [
-        ["takashima", "2-18 Takashima", "高島2-18"],
-        ["kitasaiwai", "1-6 Kitasaiwai", "北幸1-6"],
-        ["minamisaiwai", "2-12 Minamisaiwai", "南幸2-12"]
-      ]),
-      locality("yokohama-kohoku", "Yokohama", "横浜市", "Kohoku Ward", "港北区", "222-0033", 35.506, 139.6177, [
-        ["shinyokohama", "2-5 Shinyokohama", "新横浜2-5"],
-        ["kikuna", "6-14 Kikuna", "菊名6-14"],
-        ["tsunashima", "1-9 Tsunashima", "綱島1-9"]
-      ]),
-      locality("kawasaki-kawasaki", "Kawasaki", "川崎市", "Kawasaki Ward", "川崎区", "210-0007", 35.5309, 139.703, [
-        ["ekimae-honcho", "12 Ekimae-Honcho", "駅前本町12"],
-        ["isago", "1-8 Isago", "砂子1-8"],
-        ["miyamotocho", "3-25 Miyamotocho", "宮本町3-25"]
-      ]),
-      locality("fujisawa", "Fujisawa", "藤沢市", undefined, undefined, "251-0052", 35.3387, 139.491, [
-        ["minamifujisawa", "2-1 Minamifujisawa", "南藤沢2-1"],
-        ["katasekaigan", "2-19 Katasekaigan", "片瀬海岸2-19"],
-        ["kugenumakaigan", "7-14 Kugenumakaigan", "鵠沼海岸7-14"]
-      ]),
-      locality("kamakura", "Kamakura", "鎌倉市", undefined, undefined, "248-0006", 35.3193, 139.5467, [
-        ["komachi", "1-6 Komachi", "小町1-6"],
-        ["yukinoshita", "2-10 Yukinoshita", "雪ノ下2-10"],
-        ["ofuna", "1-26 Ofuna", "大船1-26"]
-      ]),
-      locality("yokosuka", "Yokosuka", "横須賀市", undefined, undefined, "238-0007", 35.2813, 139.6722, [
-        ["wakamatsucho", "2-30 Wakamatsucho", "若松町2-30"],
-        ["honcho", "1-11 Honcho", "本町1-11"],
-        ["oppama", "1-2 Oppama-Higashicho", "追浜東町1-2"]
-      ]),
-      locality("sagamihara-minami", "Sagamihara", "相模原市", "Minami Ward", "南区", "252-0303", 35.5321, 139.4377, [
-        ["sagamiono", "3-8 Sagamiono", "相模大野3-8"],
-        ["minamidai", "5-12 Minamidai", "南台5-12"],
-        ["kobuchi", "2-1 Kobuchi", "古淵2-1"]
-      ]),
-      locality("odawara", "Odawara", "小田原市", undefined, undefined, "250-0011", 35.2552, 139.159, [
-        ["honcho", "1-7 Honcho", "本町1-7"],
-        ["sakaecho", "2-8 Sakaecho", "栄町2-8"],
-        ["hamacho", "3-3 Hamacho", "浜町3-3"]
-      ]),
-      locality("atsugi", "Atsugi", "厚木市", undefined, undefined, "243-0018", 35.4437, 139.3627, [
-        ["nakacho", "2-12 Nakacho", "中町2-12"],
-        ["izumicho", "1-1 Izumicho", "泉町1-1"],
-        ["asahicho", "4-14 Asahicho", "旭町4-14"]
-      ])
-    ]
-  },
-  {
-    code: "AICHI",
-    name: text("爱知县", "Aichi", "愛知県"),
-    localities: [
-      locality("nagoya-naka", "Nagoya", "名古屋市", "Naka Ward", "中区", "460-0008", 35.1709, 136.9066, [
-        ["sakae", "3-15 Sakae", "栄3-15"],
-        ["nishiki", "2-17 Nishiki", "錦2-17"],
-        ["osu", "2-21 Osu", "大須2-21"]
-      ]),
-      locality("nagoya-nakamura", "Nagoya", "名古屋市", "Nakamura Ward", "中村区", "450-0002", 35.1702, 136.8816, [
-        ["meieki", "3-28 Meieki", "名駅3-28"],
-        ["tsubakicho", "6-9 Tsubakicho", "椿町6-9"],
-        ["noritake", "1-23 Noritake", "則武1-23"]
-      ]),
-      locality("nagoya-chikusa", "Nagoya", "名古屋市", "Chikusa Ward", "千種区", "464-0850", 35.1668, 136.9515, [
-        ["imaike", "1-6 Imaike", "今池1-6"],
-        ["hoshigaoka", "1-1 Hoshigaoka", "星が丘1-1"],
-        ["uchiyama", "3-29 Uchiyama", "内山3-29"]
-      ]),
-      locality("toyota", "Toyota", "豊田市", undefined, undefined, "471-0025", 35.0824, 137.1562, [
-        ["nishimachi", "5-5 Nishimachi", "西町5-5"],
-        ["wakamiyacho", "2-70 Wakamiyacho", "若宮町2-70"],
-        ["kitamachi", "3-17 Kitamachi", "喜多町3-17"]
-      ]),
-      locality("okazaki", "Okazaki", "岡崎市", undefined, undefined, "444-0044", 34.9548, 137.1748, [
-        ["koseidoori", "3-1 Koseidori", "康生通3-1"],
-        ["renjakucho", "1-14 Renjakucho", "連尺通1-14"],
-        ["myodaiji", "2-9 Myodaiji-Honmachi", "明大寺本町2-9"]
-      ]),
-      locality("ichinomiya", "Ichinomiya", "一宮市", undefined, undefined, "491-0858", 35.3039, 136.8029, [
-        ["sakae", "1-10 Sakae", "栄1-10"],
-        ["honmachi", "2-4 Honmachi", "本町2-4"],
-        ["shinsei", "1-7 Shinsei", "新生1-7"]
-      ]),
-      locality("toyohashi", "Toyohashi", "豊橋市", undefined, undefined, "440-0888", 34.7692, 137.3915, [
-        ["ekimae-odori", "1-55 Ekimae-Odori", "駅前大通1-55"],
-        ["hirokoji", "2-7 Hirokoji-Dori", "広小路通2-7"],
-        ["matsubacho", "1-4 Matsubacho", "松葉町1-4"]
-      ]),
-      locality("seto", "Seto", "瀬戸市", undefined, undefined, "489-0813", 35.2237, 137.0845, [
-        ["eiyocho", "3-13 Eiyocho", "栄町3-13"],
-        ["miyazatocho", "30 Miyazatocho", "宮里町30"],
-        ["shinmeicho", "2-7 Shinmeicho", "神明町2-7"]
-      ]),
-      locality("kasugai", "Kasugai", "春日井市", undefined, undefined, "486-0844", 35.2476, 136.9723, [
-        ["torimatsu", "5-44 Torimatsu-cho", "鳥居松町5-44"],
-        ["chuo-dai", "2-4 Chuo-Dai", "中央台2-4"],
-        ["takaki", "1-16 Takaki-cho", "高木町1-16"]
-      ]),
-      locality("inuyama", "Inuyama", "犬山市", undefined, undefined, "484-0081", 35.3799, 136.943, [
-        ["inuyama", "3 Inuyama", "犬山3"],
-        ["nakayama", "1-2 Nakayama-cho", "中山町1-2"],
-        ["higashikoken", "2 Higashikoken", "東古券2"]
-      ])
-    ]
-  },
-  {
-    code: "OSAKA",
-    name: text("大阪府", "Osaka", "大阪府"),
-    localities: [
-      locality("osaka-chuo", "Osaka", "大阪市", "Chuo Ward", "中央区", "541-0055", 34.6839, 135.5022, [
-        ["honmachi", "4-2 Honmachi", "本町4-2"],
-        ["kitahama", "2-1 Kitahama", "北浜2-1"],
-        ["shimanouchi", "1-18 Shimanouchi", "島之内1-18"]
-      ]),
-      locality("osaka-kita", "Osaka", "大阪市", "Kita Ward", "北区", "530-0001", 34.7055, 135.4983, [
-        ["umeda", "1-1 Umeda", "梅田1-1"],
-        ["dojima", "2-4 Dojima", "堂島2-4"],
-        ["tenjinbashi", "3-6 Tenjinbashi", "天神橋3-6"]
-      ]),
-      locality("osaka-naniwa", "Osaka", "大阪市", "Naniwa Ward", "浪速区", "556-0011", 34.6636, 135.4991, [
-        ["nambanaka", "2-10 Nambanaka", "難波中2-10"],
-        ["ebisuhigashi", "1-18 Ebisuhigashi", "恵美須東1-18"],
-        ["motomachi", "1-5 Motomachi", "元町1-5"]
-      ]),
-      locality("osaka-tennoji", "Osaka", "大阪市", "Tennoji Ward", "天王寺区", "543-0055", 34.6581, 135.5196, [
-        ["hidenincho", "10-39 Hidenincho", "悲田院町10-39"],
-        ["uehommachi", "6-7 Uehommachi", "上本町6-7"],
-        ["shitennoji", "1-13 Shitennoji", "四天王寺1-13"]
-      ]),
-      locality("sakai-sakai", "Sakai", "堺市", "Sakai Ward", "堺区", "590-0952", 34.5733, 135.4831, [
-        ["ichinocho", "1-1 Ichinocho", "市之町1-1"],
-        ["ebaraji", "1-3 Ebaraji-cho", "戎之町1-3"],
-        ["shinmachi", "5-9 Shinmachi", "新町5-9"]
-      ]),
-      locality("suita", "Suita", "吹田市", undefined, undefined, "564-0082", 34.7594, 135.5163, [
-        ["katayamacho", "1-3 Katayamacho", "片山町1-3"],
-        ["esakacho", "1-23 Esakacho", "江坂町1-23"],
-        ["senriyama", "2-2 Senriyama", "千里山2-2"]
-      ]),
-      locality("toyonaka", "Toyonaka", "豊中市", undefined, undefined, "560-0021", 34.7817, 135.4696, [
-        ["honmachi", "1-1 Honmachi", "本町1-1"],
-        ["shibahara", "4-9 Shibaharacho", "柴原町4-9"],
-        ["shonai", "2-7 Shonai-Nishimachi", "庄内西町2-7"]
-      ]),
-      locality("higashiosaka", "Higashiosaka", "東大阪市", undefined, undefined, "577-0056", 34.6795, 135.6009, [
-        ["nagayacho", "3-6 Nagayacho", "長堂3-6"],
-        ["mikuriya", "2-3 Mikuriya-Minami", "御厨南2-3"],
-        ["yoshita", "1-11 Yoshita", "吉田1-11"]
-      ]),
-      locality("hirakata", "Hirakata", "枚方市", undefined, undefined, "573-0032", 34.8141, 135.6509, [
-        ["okahigashi", "14-1 Okahigashi-cho", "岡東町14-1"],
-        ["kawaharacho", "9-10 Kawaharacho", "川原町9-10"],
-        ["korigaoka", "1-1 Higashikorigaoka", "東香里丘1-1"]
-      ]),
-      locality("takatsuki", "Takatsuki", "高槻市", undefined, undefined, "569-0803", 34.851, 135.6177, [
-        ["takatsuki", "6-24 Takatsuki-cho", "高槻町6-24"],
-        ["johoku", "2-3 Johoku-cho", "城北町2-3"],
-        ["akutagawa", "1-14 Akutagawacho", "芥川町1-14"]
-      ])
-    ]
-  },
-  {
-    code: "KYOTO",
-    name: text("京都府", "Kyoto", "京都府"),
-    localities: [
-      locality("kyoto-shimogyo", "Kyoto", "京都市", "Shimogyo Ward", "下京区", "600-8216", 34.9855, 135.7585, [
-        ["higashishiokoji", "901 Higashishiokoji", "東塩小路901"],
-        ["ayamakoji", "2 Ayamakoji-Dori", "綾小路通2"],
-        ["takatsuji", "4 Takatsuji-Dori", "高辻通4"]
-      ]),
-      locality("kyoto-sakyo", "Kyoto", "京都市", "Sakyo Ward", "左京区", "606-8392", 35.0192, 135.7732, [
-        ["okazaki", "26 Okazaki", "岡崎26"],
-        ["shimogamo", "13 Shimogamo", "下鴨13"],
-        ["ichijoji", "7 Ichijoji", "一乗寺7"]
-      ]),
-      locality("kyoto-nakagyo", "Kyoto", "京都市", "Nakagyo Ward", "中京区", "604-8005", 35.0107, 135.768, [
-        ["kawaramachi", "537 Kawaramachi", "河原町537"],
-        ["karasuma", "88 Karasuma", "烏丸88"],
-        ["sanjo", "2 Sanjo-Dori", "三条通2"]
-      ]),
-      locality("kyoto-fushimi", "Kyoto", "京都市", "Fushimi Ward", "伏見区", "612-0881", 34.9373, 135.7613, [
-        ["fukakusa", "3 Fukakusa", "深草3"],
-        ["momoyama", "1 Momoyamacho", "桃山町1"],
-        ["daikoku", "2 Daikoku-cho", "大黒町2"]
-      ]),
-      locality("uji", "Uji", "宇治市", undefined, undefined, "611-0021", 34.8896, 135.7997, [
-        ["uji", "33 Uji", "宇治33"],
-        ["ogura", "4-2 Ogura", "小倉4-2"],
-        ["rokujizo", "6-5 Rokujizo", "六地蔵6-5"]
-      ]),
-      locality("kameoka", "Kameoka", "亀岡市", undefined, undefined, "621-0804", 35.0137, 135.5829, [
-        ["oicho", "1-4 Oicho", "追分町1-4"],
-        ["kitafuruhata", "2-3 Kitafuruhata", "北古世町2-3"],
-        ["asahi", "1 Asahimachi", "旭町1"]
-      ]),
-      locality("fukuchiyama", "Fukuchiyama", "福知山市", undefined, undefined, "620-0045", 35.2963, 135.126, [
-        ["ekimae", "140 Ekimaecho", "駅前町140"],
-        ["atsunaka", "1-7 Atsunaka-cho", "厚中町1-7"],
-        ["naiki", "2-8 Naiki", "内記2-8"]
-      ]),
-      locality("maizuru", "Maizuru", "舞鶴市", undefined, undefined, "624-0841", 35.4748, 135.385, [
-        ["hikitsuchi", "23 Hikitsuchi", "引土23"],
-        ["minamikata", "14 Minamikata", "南田辺14"],
-        ["hamacho", "3 Hamacho", "浜町3"]
-      ]),
-      locality("nagaokakyo", "Nagaokakyo", "長岡京市", undefined, undefined, "617-0826", 34.9264, 135.6972, [
-        ["kaide", "1 Kaide", "開田1"],
-        ["tenjin", "2-15 Tenjin", "天神2-15"],
-        ["kotari", "3-1 Kotari", "神足3-1"]
-      ]),
-      locality("joyo", "Joyo", "城陽市", undefined, undefined, "610-0121", 34.8534, 135.7797, [
-        ["terada", "1-4 Terada", "寺田1-4"],
-        ["hirakawa", "9 Hirakawa", "平川9"],
-        ["tomino", "5 Tomino", "富野5"]
-      ])
-    ]
-  },
-  {
-    code: "HYOGO",
-    name: text("兵库县", "Hyogo", "兵庫県"),
-    localities: [
-      locality("kobe-chuo", "Kobe", "神戸市", "Chuo Ward", "中央区", "650-0021", 34.6913, 135.1955, [
-        ["sannomiyacho", "1-10 Sannomiyacho", "三宮町1-10"],
-        ["kaigandori", "3 Kaigandori", "海岸通3"],
-        ["nakayamate", "2 Nakayamate-Dori", "中山手通2"]
-      ]),
-      locality("kobe-nada", "Kobe", "神戸市", "Nada Ward", "灘区", "657-0846", 34.7087, 135.2311, [
-        ["iwaya", "2-2 Iwaya-Naka", "岩屋中町2-2"],
-        ["rokkomichi", "4-1 Rokkomichi", "六甲道4-1"],
-        ["mori", "3-5 Morigo", "森後町3-5"]
-      ]),
-      locality("kobe-suma", "Kobe", "神戸市", "Suma Ward", "須磨区", "654-0046", 34.6517, 135.1337, [
-        ["takamatsu", "1-1 Takamatsucho", "高松町1-1"],
-        ["myohoji", "2-6 Myohojicho", "妙法寺町2-6"],
-        ["nakaochiai", "3-4 Nakaochiai", "中落合3-4"]
-      ]),
-      locality("himeji", "Himeji", "姫路市", undefined, undefined, "670-0927", 34.8327, 134.693, [
-        ["ekimae", "188 Ekimaecho", "駅前町188"],
-        ["honmachi", "68 Honmachi", "本町68"],
-        ["minamimachi", "76 Minamimachi", "南町76"]
-      ]),
-      locality("nishinomiya", "Nishinomiya", "西宮市", undefined, undefined, "662-0918", 34.7378, 135.3416, [
-        ["rokutanji", "10 Rokutanji", "六湛寺町10"],
-        ["ikedacho", "9 Ikedacho", "池田町9"],
-        ["wabicho", "4 Wabicho", "和上町4"]
-      ]),
-      locality("amagasaki", "Amagasaki", "尼崎市", undefined, undefined, "660-0881", 34.7215, 135.4068, [
-        ["showadori", "1-1 Showadori", "昭和通1-1"],
-        ["higashinaniwa", "5-3 Higashinaniwa", "東難波町5-3"],
-        ["tachibana", "2-8 Tachibanacho", "立花町2-8"]
-      ]),
-      locality("akashi", "Akashi", "明石市", undefined, undefined, "673-0892", 34.6481, 134.997, [
-        ["honmachi", "1-2 Honmachi", "本町1-2"],
-        ["okubo", "2-6 Okubocho", "大久保町2-6"],
-        ["kaminogo", "3-4 Kaminogo", "上ノ郷3-4"]
-      ]),
-      locality("takarazuka", "Takarazuka", "宝塚市", undefined, undefined, "665-0845", 34.7994, 135.3569, [
-        ["sakaemachi", "2-1 Sakaemachi", "栄町2-1"],
-        ["minamiguchi", "1-8 Minamiguchi", "南口1-8"],
-        ["mefu", "3-3 Mefu", "売布3-3"]
-      ]),
-      locality("ashiya", "Ashiya", "芦屋市", undefined, undefined, "659-0093", 34.7284, 135.302, [
-        ["funadocho", "1-31 Funadocho", "船戸町1-31"],
-        ["ochaya", "6 Ochayacho", "茶屋之町6"],
-        ["narihira", "4 Narihira-cho", "業平町4"]
-      ]),
-      locality("itami", "Itami", "伊丹市", undefined, undefined, "664-0858", 34.7842, 135.4012, [
-        ["nishidai", "1-1 Nishidai", "西台1-1"],
-        ["chuo", "4-2 Chuo", "中央4-2"],
-        ["miyanomae", "2-5 Miyanomae", "宮ノ前2-5"]
-      ])
-    ]
-  },
-  {
-    code: "HOKKAIDO",
-    name: text("北海道", "Hokkaido", "北海道"),
-    localities: [
-      locality("sapporo-chuo", "Sapporo", "札幌市", "Chuo Ward", "中央区", "060-0061", 43.0586, 141.3545, [
-        ["odori", "1 Odori-Nishi", "大通西1"],
-        ["minami1", "1 Minami-Ichijo-Nishi", "南一条西1"],
-        ["kita1", "3 Kita-Ichijo-Nishi", "北一条西3"]
-      ]),
-      locality("sapporo-kita", "Sapporo", "札幌市", "Kita Ward", "北区", "060-0807", 43.071, 141.3507, [
-        ["kita7", "7 Kita-Nanajo-Nishi", "北七条西7"],
-        ["kita24", "5 Kita-Nijuyojo-Nishi", "北二十四条西5"],
-        ["asabu", "3 Asabu", "麻生3"]
-      ]),
-      locality("sapporo-atsubetsu", "Sapporo", "札幌市", "Atsubetsu Ward", "厚別区", "004-0052", 43.0368, 141.4711, [
-        ["atsubetsu", "2 Atsubetsu-Chuo", "厚別中央2"],
-        ["oyachi", "4 Oyachi", "大谷地4"],
-        ["shinsapporo", "5 Shinsapporo", "新さっぽろ5"]
-      ]),
-      locality("hakodate", "Hakodate", "函館市", undefined, undefined, "040-0063", 41.7687, 140.7288, [
-        ["wakamatsu", "12 Wakamatsucho", "若松町12"],
-        ["suehiro", "7 Suehirocho", "末広町7"],
-        ["goryokaku", "3 Goryokaku-cho", "五稜郭町3"]
-      ]),
-      locality("otaru", "Otaru", "小樽市", undefined, undefined, "047-0031", 43.1907, 141.0024, [
-        ["ironai", "1 Ironai", "色内1"],
-        ["sakaimachi", "4 Sakaimachi", "堺町4"],
-        ["hanazono", "2 Hanazono", "花園2"]
-      ]),
-      locality("asahikawa", "Asahikawa", "旭川市", undefined, undefined, "070-0030", 43.7706, 142.365, [
-        ["miyashita", "7 Miyashita-Dori", "宮下通7"],
-        ["sanjo", "8 Sanjo-Dori", "三条通8"],
-        ["asahi", "2 Asahi-cho", "旭町2"]
-      ]),
-      locality("obihiro", "Obihiro", "帯広市", undefined, undefined, "080-0012", 42.923, 143.1969, [
-        ["nishi2", "10 Nishi-Nijo-Minami", "西二条南10"],
-        ["odori", "9 Odori-Minami", "大通南9"],
-        ["inada", "1 Inadacho", "稲田町1"]
-      ]),
-      locality("kushiro", "Kushiro", "釧路市", undefined, undefined, "085-0015", 42.9849, 144.3816, [
-        ["kitaodori", "3 Kitaodori", "北大通3"],
-        ["suehiro", "5 Suehirocho", "末広町5"],
-        ["nishiki", "2 Nishikicho", "錦町2"]
-      ]),
-      locality("tomakomai", "Tomakomai", "苫小牧市", undefined, undefined, "053-0022", 42.6384, 141.6032, [
-        ["omotemachi", "2 Omotemachi", "表町2"],
-        ["oji", "1 Ojicho", "王子町1"],
-        ["futaba", "3 Futabacho", "双葉町3"]
-      ]),
-      locality("kitami", "Kitami", "北見市", undefined, undefined, "090-0040", 43.8031, 143.8958, [
-        ["odori", "5 Odori-Nishi", "大通西5"],
-        ["kita4", "4 Kita-Yojo-Nishi", "北四条西4"],
-        ["tonden", "1 Tonden-Nishimachi", "とん田西町1"]
-      ])
-    ]
-  },
-  {
-    code: "FUKUOKA",
-    name: text("福冈县", "Fukuoka", "福岡県"),
-    localities: [
-      locality("fukuoka-hakata", "Fukuoka", "福岡市", "Hakata Ward", "博多区", "812-0011", 33.5902, 130.42, [
-        ["hakataekimae", "1-1 Hakataekimae", "博多駅前1-1"],
-        ["reisenmachi", "2-4 Reisenmachi", "冷泉町2-4"],
-        ["gionmachi", "8 Gionmachi", "祇園町8"]
-      ]),
-      locality("fukuoka-chuo", "Fukuoka", "福岡市", "Chuo Ward", "中央区", "810-0001", 33.5892, 130.4017, [
-        ["tenjin", "2-5 Tenjin", "天神2-5"],
-        ["daimyo", "1-12 Daimyo", "大名1-12"],
-        ["yakuin", "3-3 Yakuin", "薬院3-3"]
-      ]),
-      locality("fukuoka-sawara", "Fukuoka", "福岡市", "Sawara Ward", "早良区", "814-0001", 33.5797, 130.3488, [
-        ["momochihama", "2-3 Momochihama", "百道浜2-3"],
-        ["nishijin", "3-10 Nishijin", "西新3-10"],
-        ["fujisaki", "1-1 Fujisaki", "藤崎1-1"]
-      ]),
-      locality("kitakyushu-kokurakita", "Kitakyushu", "北九州市", "Kokurakita Ward", "小倉北区", "802-0001", 33.8831, 130.8752, [
-        ["asano", "2-14 Asano", "浅野2-14"],
-        ["uomachi", "1-4 Uomachi", "魚町1-4"],
-        ["bashaku", "2-3 Bashaku", "馬借2-3"]
-      ]),
-      locality("kitakyushu-yahatanishi", "Kitakyushu", "北九州市", "Yahatanishi Ward", "八幡西区", "806-0021", 33.8666, 130.7662, [
-        ["kurosaki", "3-1 Kurosaki", "黒崎3-1"],
-        ["kumade", "2-1 Kumade", "熊手2-1"],
-        ["jinnai", "1-4 Jinnai", "陣内1-4"]
-      ]),
-      locality("kurume", "Kurume", "久留米市", undefined, undefined, "830-0032", 33.319, 130.5086, [
-        ["higashimachi", "31 Higashimachi", "東町31"],
-        ["mutsumon", "9 Mutsumon", "六ツ門9"],
-        ["honmachi", "14 Honmachi", "本町14"]
-      ]),
-      locality("omuta", "Omuta", "大牟田市", undefined, undefined, "836-0843", 33.0298, 130.4456, [
-        ["fuji", "2 Fuji-cho", "不知火町2"],
-        ["kawaguchi", "1 Kawaguchi", "川口1"],
-        ["yotsuyama", "4 Yotsuyama", "四ツ山町4"]
-      ]),
-      locality("iizuka", "Iizuka", "飯塚市", undefined, undefined, "820-0040", 33.6459, 130.6914, [
-        ["yoshio", "1 Yoshio", "吉尾1"],
-        ["shiniizuka", "6 Shin-Iizuka", "新飯塚6"],
-        ["honmachi", "11 Honmachi", "本町11"]
-      ]),
-      locality("kasuga", "Kasuga", "春日市", undefined, undefined, "816-0802", 33.5322, 130.4705, [
-        ["kasugabaru", "3 Kasugabaru-Kita", "春日原北町3"],
-        ["otogana", "2 Otogana", "大土居2"],
-        ["minamikasuga", "1 Minami-Kasuga", "南春日1"]
-      ]),
-      locality("dazaifu", "Dazaifu", "太宰府市", undefined, undefined, "818-0117", 33.518, 130.5239, [
-        ["saidaifu", "4 Saidaifu", "宰府4"],
-        ["kanzeonji", "2 Kanzeonji", "観世音寺2"],
-        ["gojo", "3 Gojo", "五条3"]
-      ])
-    ]
-  }
+export const jpGeneratedRegions: RegionRecord[] = [
+  { code: "TOKYO", name: text("东京都", "Tokyo", "東京都") },
+  { code: "KANAGAWA", name: text("神奈川县", "Kanagawa", "神奈川県") },
+  { code: "AICHI", name: text("爱知县", "Aichi", "愛知県") },
+  { code: "OSAKA", name: text("大阪府", "Osaka", "大阪府") },
+  { code: "KYOTO", name: text("京都府", "Kyoto", "京都府") },
+  { code: "HYOGO", name: text("兵库县", "Hyogo", "兵庫県") },
+  { code: "HOKKAIDO", name: text("北海道", "Hokkaido", "北海道") },
+  { code: "FUKUOKA", name: text("福冈县", "Fukuoka", "福岡県") }
 ];
 
-export const jpGeneratedRegions: RegionRecord[] = regionSeeds.map((region) => ({
-  code: region.code,
-  name: region.name
-}));
+const jpCompactTuples: readonly CompactJapanTuple[] = [
+  [
+    "TOKYO",
+    "Chuo",
+    "中央区",
+    "4-15 Chuo",
+    "日本橋3-4-15",
+    "103-0027",
+    35.679877,
+    139.770697
+  ],
+  [
+    "TOKYO",
+    "Chiyoda",
+    "千代田区",
+    "1-1 Chiyoda",
+    "霞ケ関一丁目1-1",
+    "100-0013",
+    35.675933,
+    139.754632
+  ],
+  [
+    "TOKYO",
+    "Chiyoda",
+    "千代田区",
+    "1-2 Chiyoda",
+    "霞ケ関二丁目1-2",
+    "100-8974",
+    35.675651,
+    139.751229
+  ],
+  [
+    "TOKYO",
+    "Chiyoda",
+    "千代田区",
+    "1-1 Chiyoda",
+    "霞ケ関一丁目1-1",
+    "100-8903",
+    35.675745,
+    139.754798
+  ],
+  [
+    "TOKYO",
+    "Chiyoda",
+    "千代田区",
+    "1-3 Chiyoda",
+    "霞ケ関二丁目1-3",
+    "100-8976",
+    35.676129,
+    139.750124
+  ],
+  [
+    "TOKYO",
+    "Chiyoda",
+    "千代田区",
+    "1-2 Chiyoda",
+    "霞が関二丁目1-2",
+    "100-8926",
+    35.675788,
+    139.751297
+  ],
+  [
+    "TOKYO",
+    "Chiyoda",
+    "千代田区",
+    "7-1 Chiyoda",
+    "神田須田町一丁目7-1",
+    "101-0041",
+    35.696177,
+    139.770913
+  ],
+  [
+    "TOKYO",
+    "Chiyoda",
+    "千代田区",
+    "5-2 Chiyoda",
+    "神田小川町二丁目5-2",
+    "101-0052",
+    35.69419,
+    139.763462
+  ],
+  [
+    "TOKYO",
+    "Chiyoda",
+    "千代田区",
+    "5-5 Chiyoda",
+    "神田小川町二丁目5-5",
+    "101-0052",
+    35.694214,
+    139.762966
+  ],
+  [
+    "TOKYO",
+    "Chiyoda",
+    "千代田区",
+    "13-12 Chiyoda",
+    "九段北一丁目13-12",
+    "102-0073",
+    35.695745,
+    139.750915
+  ],
+  [
+    "TOKYO",
+    "Chiyoda",
+    "千代田区",
+    "1-1 Chiyoda",
+    "一ツ橋一丁目1-1",
+    "100-0003",
+    35.690927,
+    139.757425
+  ],
+  [
+    "TOKYO",
+    "Chiyoda",
+    "千代田区",
+    "8-1 Chiyoda",
+    "大手町一丁目8-1",
+    "100-0004",
+    35.687749,
+    139.764497
+  ],
+  [
+    "TOKYO",
+    "Chiyoda",
+    "千代田区",
+    "6-1 Chiyoda",
+    "大手町一丁目6-1",
+    "100-0004",
+    35.68639,
+    139.765232
+  ],
+  [
+    "TOKYO",
+    "Chiyoda",
+    "千代田区",
+    "22-7 Chiyoda",
+    "内神田三丁目22-7",
+    "101-0047",
+    35.692802,
+    139.770414
+  ],
+  [
+    "TOKYO",
+    "Shinjuku",
+    "新宿区",
+    "16-11 Shinjuku",
+    "西新宿七丁目16-11",
+    "160-0023",
+    35.696224,
+    139.697973
+  ],
+  [
+    "TOKYO",
+    "Shinjuku",
+    "新宿区",
+    "2-5 Shinjuku",
+    "西新宿八丁目2-5",
+    "160-0023",
+    35.695201,
+    139.694161
+  ],
+  [
+    "TOKYO",
+    "Shinjuku",
+    "新宿区",
+    "6-18 Shinjuku",
+    "百人町一丁目6-18",
+    "169-0073",
+    35.701255,
+    139.701446
+  ],
+  [
+    "TOKYO",
+    "Shinjuku",
+    "新宿区",
+    "2-10 Shinjuku",
+    "西新宿一丁目2-10",
+    "160-0023",
+    35.692952,
+    139.699391
+  ],
+  [
+    "TOKYO",
+    "Shinjuku",
+    "新宿区",
+    "17-2 Shinjuku",
+    "歌舞伎町一丁目17-2",
+    "160-0021",
+    35.693873,
+    139.701126
+  ],
+  [
+    "TOKYO",
+    "Shinjuku",
+    "新宿区",
+    "18-5 Shinjuku",
+    "西新宿一丁目18-5",
+    "160-0023",
+    35.688654,
+    139.698491
+  ],
+  [
+    "TOKYO",
+    "Shinjuku",
+    "新宿区",
+    "4-1 Shinjuku",
+    "歌舞伎町一丁目4-1",
+    "160-8484",
+    35.69386,
+    139.703447
+  ],
+  [
+    "TOKYO",
+    "Shinjuku",
+    "新宿区",
+    "8-8 Shinjuku",
+    "西新宿八丁目8-8",
+    "160-0023",
+    35.696779,
+    139.692827
+  ],
+  [
+    "TOKYO",
+    "Shinjuku",
+    "新宿区",
+    "24-2 Shinjuku",
+    "千駄ヶ谷五丁目24-2",
+    "151-0051",
+    35.685975,
+    139.702499
+  ],
+  [
+    "TOKYO",
+    "Shibuya",
+    "渋谷区",
+    "2-1 Shibuya",
+    "代々木二丁目2-1",
+    "151-0053",
+    35.687947,
+    139.700283
+  ],
+  [
+    "TOKYO",
+    "Shinjuku",
+    "新宿区",
+    "26-10 Shinjuku",
+    "新宿3-26-10",
+    "160-0022",
+    35.692029,
+    139.70185
+  ],
+  [
+    "TOKYO",
+    "Shinjuku",
+    "新宿区",
+    "9-1 Shinjuku",
+    "新宿六丁目9-1",
+    "160-0022",
+    35.69354,
+    139.708641
+  ],
+  [
+    "TOKYO",
+    "Shibuya",
+    "渋谷区",
+    "2-1 Shibuya",
+    "宇田川町2-1",
+    "150-0042",
+    35.663526,
+    139.699161
+  ],
+  [
+    "TOKYO",
+    "Shibuya",
+    "渋谷区",
+    "6-12 Shibuya",
+    "神宮前一丁目6-12",
+    "150-0001",
+    35.671101,
+    139.70517
+  ],
+  [
+    "TOKYO",
+    "Shibuya",
+    "渋谷区",
+    "11-2 Shibuya",
+    "神宮前五丁目11-2",
+    "150-0001",
+    35.667,
+    139.706781
+  ],
+  [
+    "TOKYO",
+    "Shibuya",
+    "渋谷区",
+    "26-22 Shibuya",
+    "東一丁目26-22",
+    "150-0011",
+    35.654762,
+    139.707466
+  ],
+  [
+    "TOKYO",
+    "Shibuya",
+    "渋谷区",
+    "29-8 Shibuya",
+    "道玄坂二丁目29-8",
+    "150-0043",
+    35.65918,
+    139.697829
+  ],
+  [
+    "TOKYO",
+    "Shibuya",
+    "渋谷区",
+    "27-13 Shibuya",
+    "渋谷三丁目27-13",
+    "150-0002",
+    35.655786,
+    139.7044
+  ],
+  [
+    "TOKYO",
+    "Shibuya",
+    "渋谷区",
+    "10-5 Shibuya",
+    "道玄坂一丁目10-5",
+    "150-0043",
+    35.657043,
+    139.699119
+  ],
+  [
+    "TOKYO",
+    "Shibuya",
+    "渋谷区",
+    "36-1 Shibuya",
+    "宇田川町36-1",
+    "150-0042",
+    35.662188,
+    139.697089
+  ],
+  [
+    "TOKYO",
+    "Shibuya",
+    "渋谷区",
+    "29-17 Shibuya",
+    "道玄坂2-29-17",
+    "150-0043",
+    35.66009,
+    139.6978
+  ],
+  [
+    "TOKYO",
+    "Shibuya",
+    "渋谷区",
+    "15-1 Shibuya",
+    "渋谷二丁目15-1",
+    "150-0001",
+    35.658743,
+    139.705234
+  ],
+  [
+    "TOKYO",
+    "Shibuya",
+    "渋谷区",
+    "8-1 Shibuya",
+    "神宮前四丁目8-1",
+    "150-0001",
+    35.668217,
+    139.711835
+  ],
+  [
+    "TOKYO",
+    "Shibuya",
+    "渋谷区",
+    "9-9 Shibuya",
+    "渋谷三丁目9-9",
+    "150-0002",
+    35.657021,
+    139.704653
+  ],
+  [
+    "KANAGAWA",
+    "Yokohama",
+    "横浜市",
+    "6-3 Yokohama",
+    "みなとみらい3丁目6-3",
+    "220-0012",
+    35.458514,
+    139.632725
+  ],
+  [
+    "KANAGAWA",
+    "Yokohama",
+    "横浜市",
+    "1-4 Yokohama",
+    "中区海岸通一丁目1-4",
+    "231-0002",
+    35.453119,
+    139.648583
+  ],
+  [
+    "KANAGAWA",
+    "Yokohama",
+    "横浜市",
+    "2-2 Yokohama",
+    "みなとみらい2丁目2-2",
+    "220-0012",
+    35.455767,
+    139.632212
+  ],
+  [
+    "KANAGAWA",
+    "Yokohama",
+    "横浜市",
+    "60-1 Yokohama",
+    "中区山下町60-1",
+    "231-0023",
+    35.4441,
+    139.648362
+  ],
+  [
+    "KANAGAWA",
+    "Yokohama",
+    "横浜市",
+    "6-3 Yokohama",
+    "西区みなとみらい三丁目6-3",
+    "220-0012",
+    35.458336,
+    139.632555
+  ],
+  [
+    "KANAGAWA",
+    "Yokohama",
+    "横浜市",
+    "1-2 Yokohama",
+    "山田町1-2",
+    "231-0036",
+    35.438155,
+    139.634562
+  ],
+  [
+    "KANAGAWA",
+    "Yokohama",
+    "横浜市",
+    "9-1 Yokohama",
+    "中区長者町四丁目9-1",
+    "231-0033",
+    35.440492,
+    139.634236
+  ],
+  [
+    "KANAGAWA",
+    "Yokohama",
+    "横浜市",
+    "2-1 Yokohama",
+    "中区新港二丁目2-1",
+    "231-0001",
+    35.454015,
+    139.639269
+  ],
+  [
+    "KANAGAWA",
+    "Yokohama",
+    "横浜市",
+    "9-7 Yokohama",
+    "西区南幸一丁目9-7",
+    "220-0005",
+    35.465771,
+    139.619496
+  ],
+  [
+    "KANAGAWA",
+    "Yokohama",
+    "横浜市",
+    "18-1 Yokohama",
+    "高島2丁目18-1",
+    "220-8510",
+    35.465323,
+    139.625083
+  ],
+  [
+    "KANAGAWA",
+    "Yokohama",
+    "横浜市",
+    "26-2 Yokohama",
+    "鶴屋町2丁目26-2",
+    "221-0835",
+    35.469327,
+    139.62051
+  ],
+  [
+    "KANAGAWA",
+    "Yokohama",
+    "横浜市",
+    "34-19 Yokohama",
+    "西区平沼一丁目34-19",
+    "220-0023",
+    35.461082,
+    139.61913
+  ],
+  [
+    "KANAGAWA",
+    "Yokohama",
+    "横浜市",
+    "27-1 Yokohama",
+    "本町3丁目27-1",
+    "231-0005",
+    35.449008,
+    139.63895
+  ],
+  [
+    "KANAGAWA",
+    "Yokohama",
+    "横浜市",
+    "138 Yokohama",
+    "中山区山下町138",
+    "231-0023",
+    35.442332,
+    139.645937
+  ],
+  [
+    "KANAGAWA",
+    "Yokohama",
+    "横浜市",
+    "11-2 Yokohama",
+    "西区高島二丁目11-2",
+    "220-0011",
+    35.462938,
+    139.622085
+  ],
+  [
+    "KANAGAWA",
+    "Yokohama",
+    "横浜市",
+    "14-11 Yokohama",
+    "西区高島二丁目14-11",
+    "220-0011",
+    35.464066,
+    139.622465
+  ],
+  [
+    "KANAGAWA",
+    "Yokohama",
+    "横浜市",
+    "1-7 Yokohama",
+    "桜木町一丁目1-7",
+    "231-0062",
+    35.452046,
+    139.630713
+  ],
+  [
+    "KANAGAWA",
+    "Yokohama",
+    "横浜市",
+    "5-1 Yokohama",
+    "みなとみらい4-5-1",
+    "220-0012",
+    35.457753,
+    139.628127
+  ],
+  [
+    "KANAGAWA",
+    "Yokohama",
+    "横浜市",
+    "8-9 Yokohama",
+    "西区南幸2-8-9",
+    "220-0005",
+    35.463674,
+    139.618039
+  ],
+  [
+    "KANAGAWA",
+    "Yokohama",
+    "横浜市",
+    "5-13 Yokohama",
+    "西区南幸2-5-13",
+    "220-0005",
+    35.465064,
+    139.618406
+  ],
+  [
+    "KANAGAWA",
+    "Yokohama",
+    "横浜市",
+    "6-1 Yokohama",
+    "神奈川区栄町6-1",
+    "221-0052",
+    35.467908,
+    139.629232
+  ],
+  [
+    "KANAGAWA",
+    "Yokohama",
+    "横浜市",
+    "1-25 Yokohama",
+    "神奈川区大野町1-25",
+    "221-0055",
+    35.467596,
+    139.6292
+  ],
+  [
+    "KANAGAWA",
+    "Yokohama",
+    "横浜市",
+    "6-75 Yokohama",
+    "中区太田町6-75",
+    "231-0011",
+    35.449143,
+    139.634994
+  ],
+  [
+    "KANAGAWA",
+    "Yokohama",
+    "横浜市",
+    "7-7 Yokohama",
+    "伊勢佐木町1-7-7",
+    "231-0045",
+    35.444165,
+    139.632248
+  ],
+  [
+    "KANAGAWA",
+    "Yokohama",
+    "横浜市",
+    "8-1 Yokohama",
+    "中区伊勢佐木町二丁目8-1",
+    "231-0045",
+    35.444099,
+    139.632025
+  ],
+  [
+    "KANAGAWA",
+    "Yokohama",
+    "横浜市",
+    "16-6 Yokohama",
+    "神奈川区鶴屋町二丁目16-6",
+    "221-0835",
+    35.468259,
+    139.622713
+  ],
+  [
+    "KANAGAWA",
+    "Yokohama",
+    "横浜市",
+    "5-85 Yokohama",
+    "中区長者町5-85",
+    "231-8611",
+    35.442369,
+    139.631965
+  ],
+  [
+    "KANAGAWA",
+    "Yokohama",
+    "横浜市",
+    "3-2 Yokohama",
+    "みなとみらい二丁目3-2",
+    "220-8542",
+    35.456414,
+    139.632715
+  ],
+  [
+    "KANAGAWA",
+    "Kawasaki",
+    "川崎市",
+    "4-1 Kawasaki",
+    "川崎区小川町4-1",
+    "210-0023",
+    35.527851,
+    139.697875
+  ],
+  [
+    "KANAGAWA",
+    "Kawasaki",
+    "川崎市",
+    "992-3 Kawasaki",
+    "幸町1-992-3",
+    "212-0011",
+    35.534783,
+    139.697001
+  ],
+  [
+    "KANAGAWA",
+    "Kawasaki",
+    "川崎市",
+    "72-1 Kawasaki",
+    "幸区堀川町72-1",
+    "212-0013",
+    35.532799,
+    139.69697
+  ],
+  [
+    "KANAGAWA",
+    "Kawasaki",
+    "川崎市",
+    "2-15 Kawasaki",
+    "川崎区日進町2-15",
+    "210-0024",
+    35.52618,
+    139.695047
+  ],
+  [
+    "KANAGAWA",
+    "Kawasaki",
+    "川崎市",
+    "6-10 Kawasaki",
+    "川崎区富士見一丁目6-10",
+    "210-0011",
+    35.530518,
+    139.7138
+  ],
+  [
+    "KANAGAWA",
+    "Kawasaki",
+    "川崎市",
+    "7-4 Kawasaki",
+    "川崎区駅前本町7-4",
+    "210-8504",
+    35.530808,
+    139.699484
+  ],
+  [
+    "KANAGAWA",
+    "Kawasaki",
+    "川崎市",
+    "7-3 Kawasaki",
+    "駅前本町7-3",
+    "210-0007",
+    35.53081,
+    139.699806
+  ],
+  [
+    "KANAGAWA",
+    "Kawasaki",
+    "川崎市",
+    "8-17 Kawasaki",
+    "川崎区駅前本町8-17",
+    "210-0007",
+    35.531297,
+    139.699913
+  ],
+  [
+    "KANAGAWA",
+    "Kawasaki",
+    "川崎市",
+    "4-17 Kawasaki",
+    "川崎区砂子二丁目4-17",
+    "210-0006",
+    35.530132,
+    139.700849
+  ],
+  [
+    "KANAGAWA",
+    "Kawasaki",
+    "川崎市",
+    "7-1 Kawasaki",
+    "川崎区砂子一丁目7-1",
+    "210-0006",
+    35.531472,
+    139.701623
+  ],
+  [
+    "KANAGAWA",
+    "Kawasaki",
+    "川崎市",
+    "12-7 Kawasaki",
+    "川崎区本町二丁目12-7",
+    "210-0001",
+    35.53504,
+    139.707184
+  ],
+  [
+    "KANAGAWA",
+    "Kawasaki",
+    "川崎市",
+    "72-1 Kawasaki",
+    "幸区堀川町72-1",
+    "212-8576",
+    35.532159,
+    139.695492
+  ],
+  [
+    "AICHI",
+    "Nagoya",
+    "名古屋市",
+    "1-1 Nagoya",
+    "中村区名駅1丁目1-1",
+    "450-8998",
+    35.171652,
+    136.883127
+  ],
+  [
+    "AICHI",
+    "Nagoya",
+    "名古屋市",
+    "24-4 Nagoya",
+    "錦3丁目24-4",
+    "460-0003",
+    35.169376,
+    136.906148
+  ],
+  [
+    "AICHI",
+    "Nagoya",
+    "名古屋市",
+    "14-19 Nagoya",
+    "中村区名駅南2丁目14-19",
+    "450-0003",
+    35.165343,
+    136.886393
+  ],
+  [
+    "AICHI",
+    "Nagoya",
+    "名古屋市",
+    "11-24 Nagoya",
+    "中区大須4丁目11-24",
+    "460-0011",
+    35.157787,
+    136.906626
+  ],
+  [
+    "AICHI",
+    "Nagoya",
+    "名古屋市",
+    "24-5 Nagoya",
+    "中村区名駅4丁目24-5",
+    "450-0002",
+    35.168444,
+    136.888297
+  ],
+  [
+    "AICHI",
+    "Nagoya",
+    "名古屋市",
+    "1-10 Nagoya",
+    "中区大須3丁目1-10",
+    "460-8799",
+    35.161784,
+    136.903101
+  ],
+  [
+    "AICHI",
+    "Nagoya",
+    "名古屋市",
+    "14-32 Nagoya",
+    "中区丸の内3丁目14-32",
+    "460-0002",
+    35.174803,
+    136.901727
+  ],
+  [
+    "AICHI",
+    "Nagoya",
+    "名古屋市",
+    "17-9 Nagoya",
+    "中区丸の内1丁目17-9",
+    "460-0002",
+    35.173864,
+    136.896526
+  ],
+  [
+    "AICHI",
+    "Nagoya",
+    "名古屋市",
+    "1-17 Nagoya",
+    "西区則武新町3丁目1-17",
+    "451-0051",
+    35.180553,
+    136.879465
+  ],
+  [
+    "AICHI",
+    "Nagoya",
+    "名古屋市",
+    "31-7 Nagoya",
+    "中区栄3丁目31-7",
+    "460-0008",
+    35.163926,
+    136.908317
+  ],
+  [
+    "AICHI",
+    "Nagoya",
+    "名古屋市",
+    "1-16 Nagoya",
+    "西区則武新町2丁目1-16",
+    "451-0051",
+    35.183287,
+    136.881734
+  ],
+  [
+    "AICHI",
+    "Nagoya",
+    "名古屋市",
+    "22-13 Nagoya",
+    "中村区名駅5丁目22-13",
+    "450-0002",
+    35.17075,
+    136.891917
+  ],
+  [
+    "AICHI",
+    "Nagoya",
+    "名古屋市",
+    "10-19 Nagoya",
+    "中区栄2丁目10-19",
+    "460-0008",
+    35.16552,
+    136.89879
+  ],
+  [
+    "AICHI",
+    "Nagoya",
+    "名古屋市",
+    "18 Nagoya",
+    "主税町3-18",
+    "461-8621",
+    35.180725,
+    136.915485
+  ],
+  [
+    "AICHI",
+    "Nagoya",
+    "名古屋市",
+    "5-28 Nagoya",
+    "中区丸の内三丁目5-28",
+    "460-0002",
+    35.177012,
+    136.906379
+  ],
+  [
+    "AICHI",
+    "Nagoya",
+    "名古屋市",
+    "39-36 Nagoya",
+    "中区大須3丁目39-36",
+    "460-0011",
+    35.157939,
+    136.901489
+  ],
+  [
+    "AICHI",
+    "Nagoya",
+    "名古屋市",
+    "1-1 Nagoya",
+    "中区三の丸3丁目1-1",
+    "460-0001",
+    35.181791,
+    136.906772
+  ],
+  [
+    "AICHI",
+    "Nagoya",
+    "名古屋市",
+    "1-9 Nagoya",
+    "中区新栄2丁目1-9",
+    "460-0007",
+    35.169624,
+    136.920784
+  ],
+  [
+    "AICHI",
+    "Nagoya",
+    "名古屋市",
+    "4-1 Nagoya",
+    "西区幅下2丁目4-1",
+    "451-0041",
+    35.178251,
+    136.893171
+  ],
+  [
+    "AICHI",
+    "Nagoya",
+    "名古屋市",
+    "10-11 Nagoya",
+    "東区東桜1丁目10-11",
+    "461-0005",
+    35.172725,
+    136.910028
+  ],
+  [
+    "AICHI",
+    "Nagoya",
+    "名古屋市",
+    "1-9 Nagoya",
+    "東区泉2丁目1-9",
+    "461-0001",
+    35.178512,
+    136.914738
+  ],
+  [
+    "AICHI",
+    "Nagoya",
+    "名古屋市",
+    "39-19 Nagoya",
+    "中区新栄1丁目39-19",
+    "460-0007",
+    35.162896,
+    136.915695
+  ],
+  [
+    "AICHI",
+    "Nagoya",
+    "名古屋市",
+    "8-13 Nagoya",
+    "中区栄1丁目8-13",
+    "460-0008",
+    35.166958,
+    136.894875
+  ],
+  [
+    "AICHI",
+    "Nagoya",
+    "名古屋市",
+    "2-34 Nagoya",
+    "中区栄3丁目2-34",
+    "460-0008",
+    35.1682,
+    136.903712
+  ],
+  [
+    "AICHI",
+    "Nagoya",
+    "名古屋市",
+    "8-3 Nagoya",
+    "中村区則武2丁目8-3",
+    "453-0014",
+    35.17132,
+    136.877338
+  ],
+  [
+    "AICHI",
+    "Nagoya",
+    "名古屋市",
+    "4-51 Nagoya",
+    "中村区松重町4-51",
+    "450-0003",
+    35.159245,
+    136.891959
+  ],
+  [
+    "AICHI",
+    "Nagoya",
+    "名古屋市",
+    "1-28 Nagoya",
+    "東区白壁1-28",
+    "461-0011",
+    35.182886,
+    136.912429
+  ],
+  [
+    "AICHI",
+    "Nagoya",
+    "名古屋市",
+    "36-27 Nagoya",
+    "中区新栄2丁目36-27",
+    "460-0007",
+    35.165047,
+    136.920269
+  ],
+  [
+    "AICHI",
+    "Nagoya",
+    "名古屋市",
+    "2-8 Nagoya",
+    "中区松原3丁目2-8",
+    "460-0017",
+    35.154478,
+    136.894566
+  ],
+  [
+    "AICHI",
+    "Nagoya",
+    "名古屋市",
+    "3-2 Nagoya",
+    "西区菊井2丁目3-2",
+    "451-0044",
+    35.179064,
+    136.88581
+  ],
+  [
+    "AICHI",
+    "Nagoya",
+    "名古屋市",
+    "9-32 Nagoya",
+    "中川区福住町9-32",
+    "454-0802",
+    35.157879,
+    136.879949
+  ],
+  [
+    "AICHI",
+    "Nagoya",
+    "名古屋市",
+    "18-1 Nagoya",
+    "西区那古野2丁目18-1",
+    "451-0042",
+    35.1762,
+    136.888524
+  ],
+  [
+    "AICHI",
+    "Nagoya",
+    "名古屋市",
+    "24-15 Nagoya",
+    "東区泉2丁目24-15",
+    "461-0001",
+    35.175042,
+    136.917293
+  ],
+  [
+    "AICHI",
+    "Nagoya",
+    "名古屋市",
+    "15-18 Nagoya",
+    "中区千代田2丁目15-18",
+    "460-0012",
+    35.15635,
+    136.915225
+  ],
+  [
+    "OSAKA",
+    "Osaka",
+    "大阪市",
+    "12-7 Osaka",
+    "難波千日前12-7",
+    "542-0075",
+    34.664536,
+    135.502979
+  ],
+  [
+    "OSAKA",
+    "Osaka",
+    "大阪市",
+    "34-15 Osaka",
+    "西区新町1丁目34-15",
+    "550-0013",
+    34.678314,
+    135.493596
+  ],
+  [
+    "OSAKA",
+    "Osaka",
+    "大阪市",
+    "7-31 Osaka",
+    "中央区大手前1丁目7-31",
+    "540-6591",
+    34.690302,
+    135.519039
+  ],
+  [
+    "OSAKA",
+    "Osaka",
+    "大阪市",
+    "3-18 Osaka",
+    "北区中之島2丁目3-18",
+    "530-0005",
+    34.693355,
+    135.496871
+  ],
+  [
+    "OSAKA",
+    "Osaka",
+    "大阪市",
+    "3-21 Osaka",
+    "中央区今橋2丁目3-21",
+    "541-0042",
+    34.690385,
+    135.505431
+  ],
+  [
+    "OSAKA",
+    "Osaka",
+    "大阪市",
+    "6-20 Osaka",
+    "北区堂島1丁目6-20",
+    "530-0003",
+    34.697031,
+    135.496385
+  ],
+  [
+    "OSAKA",
+    "Osaka",
+    "大阪市",
+    "6-8 Osaka",
+    "北区西天満2丁目6-8",
+    "530-0047",
+    34.695809,
+    135.501718
+  ],
+  [
+    "OSAKA",
+    "Osaka",
+    "大阪市",
+    "1-78 Osaka",
+    "天王寺区上本町6丁目1-78",
+    "543-0001",
+    34.665748,
+    135.522032
+  ],
+  [
+    "OSAKA",
+    "Osaka",
+    "大阪市",
+    "6-6 Osaka",
+    "中央区伏見町2丁目6-6",
+    "541-0044",
+    34.689024,
+    135.504225
+  ],
+  [
+    "OSAKA",
+    "Osaka",
+    "大阪市",
+    "1-19 Osaka",
+    "中央区内本町2丁目1-19",
+    "540-0026",
+    34.683582,
+    135.513184
+  ],
+  [
+    "OSAKA",
+    "Osaka",
+    "大阪市",
+    "5-10 Osaka",
+    "中央区千日前2丁目5-10",
+    "542-0074",
+    34.666469,
+    135.504645
+  ],
+  [
+    "OSAKA",
+    "Osaka",
+    "大阪市",
+    "6-5 Osaka",
+    "中央区千日前1丁目6-5",
+    "542-0074",
+    34.668109,
+    135.505021
+  ],
+  [
+    "OSAKA",
+    "Osaka",
+    "大阪市",
+    "13-21 Osaka",
+    "中央区南船場1丁目13-21",
+    "542-0081",
+    34.677227,
+    135.507435
+  ],
+  [
+    "OSAKA",
+    "Osaka",
+    "大阪市",
+    "11-18 Osaka",
+    "中央区南船場3丁目11-18",
+    "542-0081",
+    34.676035,
+    135.500896
+  ],
+  [
+    "OSAKA",
+    "Osaka",
+    "大阪市",
+    "1-5 Osaka",
+    "北区堂山町1-5",
+    "530-0027",
+    34.702688,
+    135.504485
+  ],
+  [
+    "OSAKA",
+    "Osaka",
+    "大阪市",
+    "5-7 Osaka",
+    "西区新町3丁目5-7",
+    "550-0013",
+    34.67597,
+    135.490277
+  ],
+  [
+    "OSAKA",
+    "Osaka",
+    "大阪市",
+    "5-10 Osaka",
+    "北区天満2丁目5-10",
+    "530-0043",
+    34.693732,
+    135.516055
+  ],
+  [
+    "OSAKA",
+    "Osaka",
+    "大阪市",
+    "11-1 Osaka",
+    "北区天神橋3丁目11-1",
+    "530-0041",
+    34.702807,
+    135.512811
+  ],
+  [
+    "OSAKA",
+    "Osaka",
+    "大阪市",
+    "4-8 Osaka",
+    "北区天神橋2丁目4-8",
+    "530-0041",
+    34.696953,
+    135.511836
+  ],
+  [
+    "OSAKA",
+    "Osaka",
+    "大阪市",
+    "8-17 Osaka",
+    "北区西天満4丁目8-17",
+    "530-0047",
+    34.697683,
+    135.50416
+  ],
+  [
+    "OSAKA",
+    "Osaka",
+    "大阪市",
+    "3-20 Osaka",
+    "北区中之島1丁目3-20",
+    "530-0005",
+    34.69356,
+    135.501799
+  ],
+  [
+    "OSAKA",
+    "Osaka",
+    "大阪市",
+    "2-12 Osaka",
+    "中央区大手前3丁目2-12",
+    "540-0008",
+    34.685566,
+    135.518551
+  ],
+  [
+    "OSAKA",
+    "Osaka",
+    "大阪市",
+    "5-4 Osaka",
+    "中央区心斎橋筋1丁目5-4",
+    "542-0085",
+    34.672443,
+    135.502251
+  ],
+  [
+    "OSAKA",
+    "Osaka",
+    "大阪市",
+    "10-21 Osaka",
+    "中央区西心斎橋2丁目10-21",
+    "542-0086",
+    34.671323,
+    135.498259
+  ],
+  [
+    "OSAKA",
+    "Osaka",
+    "大阪市",
+    "4-30 Osaka",
+    "西区新町1丁目4-30",
+    "550-0013",
+    34.676706,
+    135.497369
+  ],
+  [
+    "OSAKA",
+    "Osaka",
+    "大阪市",
+    "4-18 Osaka",
+    "北区曾根崎新地2丁目4-18",
+    "530-0002",
+    34.697615,
+    135.494202
+  ],
+  [
+    "OSAKA",
+    "Osaka",
+    "大阪市",
+    "10-14 Osaka",
+    "中央区松屋町10-14",
+    "542-0067",
+    34.675723,
+    135.51125
+  ],
+  [
+    "OSAKA",
+    "Osaka",
+    "大阪市",
+    "3-11 Osaka",
+    "北区東天満1丁目3-11",
+    "530-0044",
+    34.696867,
+    135.516997
+  ],
+  [
+    "OSAKA",
+    "Osaka",
+    "大阪市",
+    "3-8 Osaka",
+    "中央区備後町1丁目3-8",
+    "541-8799",
+    34.685005,
+    135.508912
+  ],
+  [
+    "OSAKA",
+    "Osaka",
+    "大阪市",
+    "3-1 Osaka",
+    "西区江戸堀2丁目3-1",
+    "550-0002",
+    34.687354,
+    135.49202
+  ],
+  [
+    "OSAKA",
+    "Osaka",
+    "大阪市",
+    "4-4 Osaka",
+    "中央区淡路町2丁目4-4",
+    "541-0047",
+    34.686984,
+    135.505466
+  ],
+  [
+    "OSAKA",
+    "Osaka",
+    "大阪市",
+    "9-6 Osaka",
+    "西区江戸堀1丁目9-6",
+    "550-0002",
+    34.688743,
+    135.496511
+  ],
+  [
+    "OSAKA",
+    "Osaka",
+    "大阪市",
+    "4-3 Osaka",
+    "北区西天満3丁目4-3",
+    "530-0047",
+    34.695809,
+    135.508995
+  ],
+  [
+    "OSAKA",
+    "Osaka",
+    "大阪市",
+    "15-6 Osaka",
+    "西区西本町1丁目15-6",
+    "550-0005",
+    34.682141,
+    135.493882
+  ],
+  [
+    "KYOTO",
+    "Kyoto",
+    "京都市",
+    "210-5 Kyoto",
+    "三条通白川橋東入4－中之町210-5",
+    "605-0034",
+    35.009647,
+    135.784518
+  ],
+  [
+    "KYOTO",
+    "Kyoto",
+    "京都市",
+    "2-2 Kyoto",
+    "中堂寺坊城町2-2",
+    "600-8811",
+    34.99592,
+    135.744415
+  ],
+  [
+    "KYOTO",
+    "Kyoto",
+    "京都市",
+    "843-12 Kyoto",
+    "東塩小路町843-12",
+    "600-8799",
+    34.986534,
+    135.757026
+  ],
+  [
+    "KYOTO",
+    "Kyoto",
+    "京都市",
+    "11-18 Kyoto",
+    "丸太町通川端東入東丸太町11-18",
+    "606-8395",
+    35.01744,
+    135.773459
+  ],
+  [
+    "KYOTO",
+    "Kyoto",
+    "京都市",
+    "280-1 Kyoto",
+    "二条通川端東入石原町280-1",
+    "606-8356",
+    35.013742,
+    135.775515
+  ],
+  [
+    "KYOTO",
+    "Kyoto",
+    "京都市",
+    "621-23 Kyoto",
+    "大宮通八条下る九条町621-23",
+    "601-8473",
+    34.984197,
+    135.748891
+  ],
+  [
+    "KYOTO",
+    "Kyoto",
+    "京都市",
+    "4-478 Kyoto",
+    "六条通油小路東入天使突抜4-478",
+    "600-8456",
+    34.994182,
+    135.754202
+  ],
+  [
+    "KYOTO",
+    "Kyoto",
+    "京都市",
+    "320-3 Kyoto",
+    "西堀川通仏光寺上る綾堀川町320-3",
+    "600-8482",
+    35.001312,
+    135.751703
+  ],
+  [
+    "KYOTO",
+    "Kyoto",
+    "京都市",
+    "25-5 Kyoto",
+    "壬生坊城町25-5",
+    "604-8804",
+    35.003721,
+    135.744832
+  ],
+  [
+    "KYOTO",
+    "Kyoto",
+    "京都市",
+    "4-136 Kyoto",
+    "本町4-136",
+    "605-0981",
+    34.99219,
+    135.769751
+  ],
+  [
+    "KYOTO",
+    "Kyoto",
+    "京都市",
+    "386-3 Kyoto",
+    "大宮通松原下る上五条町386-3",
+    "600-8377",
+    34.998681,
+    135.748996
+  ],
+  [
+    "KYOTO",
+    "Kyoto",
+    "京都市",
+    "7-6 Kyoto",
+    "小坂町7-6",
+    "600-8821",
+    34.993587,
+    135.745814
+  ],
+  [
+    "KYOTO",
+    "Kyoto",
+    "京都市",
+    "403-8 Kyoto",
+    "釜座通下立売下る東裏辻町403-8",
+    "602-8031",
+    35.01944,
+    135.755372
+  ],
+  [
+    "KYOTO",
+    "Kyoto",
+    "京都市",
+    "142-2 Kyoto",
+    "七条通猪熊東入西八百屋町142-2",
+    "600-8269",
+    34.989344,
+    135.750998
+  ],
+  [
+    "KYOTO",
+    "Kyoto",
+    "京都市",
+    "10-189 Kyoto",
+    "本町10-189",
+    "605-0981",
+    34.9832,
+    135.770468
+  ],
+  [
+    "KYOTO",
+    "Kyoto",
+    "京都市",
+    "400-1 Kyoto",
+    "押小路通東洞院西入船屋町400-1",
+    "604-0836",
+    35.012178,
+    135.760867
+  ],
+  [
+    "KYOTO",
+    "Kyoto",
+    "京都市",
+    "4-180 Kyoto",
+    "清水4-180",
+    "605-0862",
+    34.99669,
+    135.776927
+  ],
+  [
+    "KYOTO",
+    "Kyoto",
+    "京都市",
+    "525-2 Kyoto",
+    "東大路三条下る北木之元町525-2",
+    "605-0014",
+    35.008693,
+    135.777834
+  ],
+  [
+    "KYOTO",
+    "Kyoto",
+    "京都市",
+    "16-20 Kyoto",
+    "聖護院山王町16-20",
+    "606-8392",
+    35.017549,
+    135.779091
+  ],
+  [
+    "KYOTO",
+    "Kyoto",
+    "京都市",
+    "273-2 Kyoto",
+    "衣棚通夷川上る花立町273-2",
+    "604-0003",
+    35.015058,
+    135.757135
+  ],
+  [
+    "KYOTO",
+    "Kyoto",
+    "京都市",
+    "739-1 Kyoto",
+    "西洞院通綾小路下る綾西洞院町739-1",
+    "600-8474",
+    35.00202,
+    135.754976
+  ],
+  [
+    "KYOTO",
+    "Kyoto",
+    "京都市",
+    "419-1 Kyoto",
+    "麩屋町通竹屋町上る舟屋町419-1",
+    "604-0985",
+    35.016477,
+    135.765907
+  ],
+  [
+    "KYOTO",
+    "Kyoto",
+    "中京区",
+    "52 Kyoto",
+    "寺町通御池上る上本能寺前町52",
+    "604-0915",
+    35.014463,
+    135.767355
+  ],
+  [
+    "KYOTO",
+    "Kyoto",
+    "京都市",
+    "22 Kyoto",
+    "下京区22",
+    "600-8005",
+    35.003544,
+    135.765016
+  ],
+  [
+    "KYOTO",
+    "Kyoto",
+    "京都市",
+    "676-13 Kyoto",
+    "下京区東塩小路町676-13",
+    "600-8216",
+    34.986677,
+    135.760639
+  ],
+  [
+    "KYOTO",
+    "Kyoto",
+    "京都市",
+    "138-9 Kyoto",
+    "斎藤町138-9",
+    "600-8012",
+    35.001819,
+    135.769992
+  ],
+  [
+    "KYOTO",
+    "Kyoto",
+    "京都市",
+    "545 Kyoto",
+    "烏丸御池上ル二条殿町545",
+    "604-0845",
+    35.011607,
+    135.75984
+  ],
+  [
+    "KYOTO",
+    "Kyoto",
+    "京都市",
+    "534-29 Kyoto",
+    "中京区恵比須町534-29",
+    "604-8005",
+    35.009568,
+    135.769546
+  ],
+  [
+    "KYOTO",
+    "Kyoto",
+    "京都市",
+    "141 Kyoto",
+    "錦大宮町141",
+    "604-8365",
+    35.004695,
+    135.74892
+  ],
+  [
+    "KYOTO",
+    "Kyoto",
+    "京都市",
+    "43-3 Kyoto",
+    "三丁目毘沙門町43-3",
+    "605-8505",
+    35.000101,
+    135.777143
+  ],
+  [
+    "KYOTO",
+    "Kyoto",
+    "京都市",
+    "165-2 Kyoto",
+    "常盤町165-2",
+    "605-0079",
+    35.005139,
+    135.772481
+  ],
+  [
+    "KYOTO",
+    "Kyoto",
+    "京都市",
+    "71-1 Kyoto",
+    "中京区71-1",
+    "604-0931",
+    35.013318,
+    135.76757
+  ],
+  [
+    "KYOTO",
+    "Kyoto",
+    "京都市",
+    "363-6 Kyoto",
+    "桝屋町363-6",
+    "605-0826",
+    34.998981,
+    135.780345
+  ],
+  [
+    "KYOTO",
+    "Kyoto",
+    "京都市",
+    "11-21 Kyoto",
+    "小松町11-21",
+    "605-0811",
+    34.998671,
+    135.776584
+  ],
+  [
+    "KYOTO",
+    "Kyoto",
+    "京都市",
+    "64-26 Kyoto",
+    "中京区上瓦町64-26",
+    "604-8374",
+    35.008434,
+    135.748185
+  ],
+  [
+    "KYOTO",
+    "Kyoto",
+    "京都市",
+    "407-1 Kyoto",
+    "西洞院七条上ル福本町407-1",
+    "600-8320",
+    34.989491,
+    135.755131
+  ],
+  [
+    "KYOTO",
+    "Kyoto",
+    "京都市",
+    "234 Kyoto",
+    "下京区234",
+    "600-8223",
+    34.989376,
+    135.75484
+  ],
+  [
+    "KYOTO",
+    "Kyoto",
+    "京都市",
+    "245-2 Kyoto",
+    "車屋町245-2",
+    "604-8185",
+    35.009732,
+    135.760103
+  ],
+  [
+    "KYOTO",
+    "Kyoto",
+    "京都市",
+    "901 Kyoto",
+    "東塩小路町901",
+    "600-8216",
+    34.985697,
+    135.757582
+  ],
+  [
+    "KYOTO",
+    "Kyoto",
+    "京都市",
+    "85-4 Kyoto",
+    "薮ノ内町85-4",
+    "602-8959",
+    35.020745,
+    135.756316
+  ],
+  [
+    "HYOGO",
+    "Kobe",
+    "神戸市",
+    "10-1 Kobe",
+    "中央区下山手通5丁目10-1",
+    "650-0011",
+    34.692315,
+    135.183187
+  ],
+  [
+    "HYOGO",
+    "Kobe",
+    "神戸市",
+    "2-20 Kobe",
+    "中央区吾妻通五丁目2-20",
+    "651-0076",
+    34.697624,
+    135.203851
+  ],
+  [
+    "HYOGO",
+    "Kobe",
+    "神戸市",
+    "3-3 Kobe",
+    "中央区東川崎町1丁目3-3",
+    "650-0044",
+    34.678778,
+    135.180697
+  ],
+  [
+    "HYOGO",
+    "Kobe",
+    "神戸市",
+    "118 Kobe",
+    "中央区伊藤町118",
+    "650-0032",
+    34.688289,
+    135.195184
+  ],
+  [
+    "HYOGO",
+    "Kobe",
+    "神戸市",
+    "17-19 Kobe",
+    "中央区下山手通8丁目17-19",
+    "650-0011",
+    34.687012,
+    135.177769
+  ],
+  [
+    "HYOGO",
+    "Kobe",
+    "神戸市",
+    "21-12 Kobe",
+    "中央区中山手通1丁目21-12",
+    "650-0004",
+    34.698206,
+    135.192054
+  ],
+  [
+    "HYOGO",
+    "Kobe",
+    "神戸市",
+    "8-13 Kobe",
+    "中央区元町通1丁目8-13",
+    "650-0022",
+    34.689112,
+    135.188828
+  ],
+  [
+    "HYOGO",
+    "Kobe",
+    "神戸市",
+    "1-14 Kobe",
+    "中央区浜辺通5丁目1-14",
+    "651-0083",
+    34.688159,
+    135.199839
+  ],
+  [
+    "HYOGO",
+    "Kobe",
+    "神戸市",
+    "1-1 Kobe",
+    "中央区雲井通7丁目1-1",
+    "651-0096",
+    34.694378,
+    135.195814
+  ],
+  [
+    "HYOGO",
+    "Kobe",
+    "神戸市",
+    "1-6 Kobe",
+    "中央区御幸通8丁目1-6",
+    "651-0087",
+    34.692041,
+    135.195515
+  ],
+  [
+    "HYOGO",
+    "Kobe",
+    "神戸市",
+    "1-9 Kobe",
+    "兵庫区多聞通1丁目1-9",
+    "652-0035",
+    34.678924,
+    135.173159
+  ],
+  [
+    "HYOGO",
+    "Kobe",
+    "神戸市",
+    "11-19 Kobe",
+    "中央区中山手通4丁目11-19",
+    "650-0004",
+    34.694759,
+    135.18594
+  ],
+  [
+    "HYOGO",
+    "Kobe",
+    "神戸市",
+    "5-1 Kobe",
+    "中央区加納町6丁目5-1",
+    "650-0001",
+    34.689294,
+    135.195693
+  ],
+  [
+    "HYOGO",
+    "Kobe",
+    "神戸市",
+    "11-4 Kobe",
+    "中央区二宮町3丁目11-4",
+    "651-0093",
+    34.699485,
+    135.196038
+  ],
+  [
+    "HYOGO",
+    "Kobe",
+    "神戸市",
+    "1-20 Kobe",
+    "中央区御幸通6丁目1-20",
+    "651-0087",
+    34.693352,
+    135.197565
+  ],
+  [
+    "HYOGO",
+    "Kobe",
+    "神戸市",
+    "2-8 Kobe",
+    "中央区日暮通4丁目2-8",
+    "651-0077",
+    34.699239,
+    135.203992
+  ],
+  [
+    "HYOGO",
+    "Kobe",
+    "神戸市",
+    "7-1 Kobe",
+    "中央区東雲通1丁目7-1",
+    "651-0079",
+    34.70262,
+    135.20636
+  ],
+  [
+    "HYOGO",
+    "Kobe",
+    "神戸市",
+    "1-12 Kobe",
+    "中央区橘通2丁目1-12",
+    "650-0016",
+    34.682368,
+    135.176715
+  ],
+  [
+    "HYOGO",
+    "Kobe",
+    "神戸市",
+    "4-13 Kobe",
+    "中央区海岸通2丁目4-13",
+    "650-0024",
+    34.686461,
+    135.187505
+  ],
+  [
+    "HYOGO",
+    "Kobe",
+    "神戸市",
+    "17-24 Kobe",
+    "中央区相生町五丁目17-24",
+    "650-0025",
+    34.677046,
+    135.175935
+  ],
+  [
+    "HYOGO",
+    "Kobe",
+    "神戸市",
+    "1-5 Kobe",
+    "中央区吾妻通1丁目1-5",
+    "651-0076",
+    34.699498,
+    135.208187
+  ],
+  [
+    "HYOGO",
+    "Kobe",
+    "神戸市",
+    "1-1 Kobe",
+    "中央区元町通5丁目1-1",
+    "650-0022",
+    34.685516,
+    135.183117
+  ],
+  [
+    "HYOGO",
+    "Kobe",
+    "神戸市",
+    "7-27 Kobe",
+    "三宮町一丁目7-27",
+    "650-0021",
+    34.692425,
+    135.194453
+  ],
+  [
+    "HYOGO",
+    "Kobe",
+    "神戸市",
+    "6-26 Kobe",
+    "兵庫区新開地4丁目6-26",
+    "652-0811",
+    34.676423,
+    135.172948
+  ],
+  [
+    "HYOGO",
+    "Kobe",
+    "神戸市",
+    "6-12 Kobe",
+    "元町通一丁目6-12",
+    "650-0022",
+    34.688609,
+    135.188445
+  ],
+  [
+    "HYOGO",
+    "Kobe",
+    "神戸市",
+    "7-4 Kobe",
+    "中央区三宮町三丁目7-4",
+    "650-0021",
+    34.689728,
+    135.189356
+  ],
+  [
+    "HYOGO",
+    "Kobe",
+    "神戸市",
+    "1-1 Kobe",
+    "布引町四丁目1-1",
+    "651-0097",
+    34.695011,
+    135.195388
+  ],
+  [
+    "HYOGO",
+    "Kobe",
+    "神戸市",
+    "2-2-12 Kobe",
+    "布引町四丁目2-2-12",
+    "651-0097",
+    34.695208,
+    135.19406
+  ],
+  [
+    "HYOGO",
+    "Kobe",
+    "神戸市",
+    "1-304 Kobe",
+    "琴ノ緒町五丁目1-304",
+    "651-0097",
+    34.694379,
+    135.194681
+  ],
+  [
+    "HYOGO",
+    "Kobe",
+    "兵庫県神戸市中央区",
+    "30 Kobe",
+    "北長狭通一丁目30",
+    "650-0012",
+    34.69261,
+    135.192344
+  ],
+  [
+    "HYOGO",
+    "Kobe",
+    "兵庫県神戸市中央区",
+    "3-15 Kobe",
+    "三宮町一丁目3-15",
+    "650-0021",
+    34.691041,
+    135.193525
+  ],
+  [
+    "HYOGO",
+    "Kobe",
+    "神戸市",
+    "1-2 Kobe",
+    "中央区相生町三丁目1-2",
+    "650-0025",
+    34.679297,
+    135.178402
+  ],
+  [
+    "HYOGO",
+    "Himeji",
+    "姫路市",
+    "2-92 Himeji",
+    "五軒邸2-92",
+    "670-0854",
+    34.837011,
+    134.701671
+  ],
+  [
+    "HYOGO",
+    "Himeji",
+    "姫路市",
+    "1-85 Himeji",
+    "北条1-85",
+    "670-0947",
+    34.822883,
+    134.693904
+  ],
+  [
+    "HYOGO",
+    "Himeji",
+    "姫路市",
+    "17-3 Himeji",
+    "嵐山町17-3",
+    "670-0029",
+    34.841476,
+    134.683457
+  ],
+  [
+    "HYOGO",
+    "Himeji",
+    "姫路市",
+    "88-4 Himeji",
+    "神屋町5丁目88-4",
+    "670-0836",
+    34.830761,
+    134.702583
+  ],
+  [
+    "HYOGO",
+    "Himeji",
+    "姫路市",
+    "89-1 Himeji",
+    "高尾町89-1",
+    "670-0915",
+    34.829156,
+    134.683954
+  ],
+  [
+    "HYOGO",
+    "Himeji",
+    "姫路市",
+    "35-1 Himeji",
+    "小姓町35-1",
+    "670-0043",
+    34.83494,
+    134.683851
+  ],
+  [
+    "HYOGO",
+    "Himeji",
+    "姫路市",
+    "210-1 Himeji",
+    "駅前町210-1",
+    "670-0927",
+    34.827445,
+    134.689766
+  ],
+  [
+    "HYOGO",
+    "Himeji",
+    "姫路市",
+    "295 Himeji",
+    "駅前町295",
+    "670-0927",
+    34.828663,
+    134.692301
+  ],
+  [
+    "HOKKAIDO",
+    "Sapporo",
+    "札幌市",
+    "1-23 Sapporo",
+    "中央区北5条西6丁目1-23",
+    "060-0005",
+    43.066762,
+    141.346975
+  ],
+  [
+    "HOKKAIDO",
+    "Sapporo",
+    "札幌市",
+    "1-18 Sapporo",
+    "中央区北3条西2丁目1-18",
+    "060-0003",
+    43.065607,
+    141.352641
+  ],
+  [
+    "HOKKAIDO",
+    "Sapporo",
+    "札幌市",
+    "2-9 Sapporo",
+    "中央区北3条西1丁目2-9",
+    "060-0003",
+    43.065913,
+    141.354891
+  ],
+  [
+    "HOKKAIDO",
+    "Sapporo",
+    "札幌市",
+    "2-18 Sapporo",
+    "東区北9条東5丁目2-18",
+    "060-0909",
+    43.073731,
+    141.361788
+  ],
+  [
+    "HOKKAIDO",
+    "Sapporo",
+    "札幌市",
+    "4-102 Sapporo",
+    "大通西13丁目4-102",
+    "060-0042",
+    43.058031,
+    141.33783
+  ],
+  [
+    "HOKKAIDO",
+    "Sapporo",
+    "札幌市",
+    "1-4 Sapporo",
+    "中央区南7条西2丁目1-4",
+    "064-0807",
+    43.052583,
+    141.356162
+  ],
+  [
+    "HOKKAIDO",
+    "Sapporo",
+    "札幌市",
+    "1-1 Sapporo",
+    "中央区北5条西6丁目1-1",
+    "060-0005",
+    43.067022,
+    141.347
+  ],
+  [
+    "HOKKAIDO",
+    "Sapporo",
+    "札幌市",
+    "5-3 Sapporo",
+    "北区北7条西5丁目5-3",
+    "060-0807",
+    43.068958,
+    141.348055
+  ],
+  [
+    "HOKKAIDO",
+    "Sapporo",
+    "札幌市",
+    "13-2 Sapporo",
+    "北区北11条西1丁目13-2",
+    "001-0011",
+    43.075176,
+    141.352977
+  ],
+  [
+    "HOKKAIDO",
+    "Sapporo",
+    "札幌市",
+    "2-16 Sapporo",
+    "北区北12条西4丁目2-16",
+    "001-0012",
+    43.075539,
+    141.346951
+  ],
+  [
+    "HOKKAIDO",
+    "Sapporo",
+    "札幌市",
+    "1-3 Sapporo",
+    "中央区北4条西6丁目1-3",
+    "060-0004",
+    43.065232,
+    141.347024
+  ],
+  [
+    "HOKKAIDO",
+    "Sapporo",
+    "札幌市",
+    "4-182 Sapporo",
+    "中央区南1条西12丁目4-182",
+    "060-0061",
+    43.057453,
+    141.3394
+  ],
+  [
+    "HOKKAIDO",
+    "Sapporo",
+    "札幌市",
+    "4-111 Sapporo",
+    "大通西13丁目4-111",
+    "060-0042",
+    43.057914,
+    141.336798
+  ],
+  [
+    "HOKKAIDO",
+    "Sapporo",
+    "札幌市",
+    "327-2 Sapporo",
+    "中央区南1条西11丁目327-2",
+    "060-0061",
+    43.057259,
+    141.341044
+  ],
+  [
+    "HOKKAIDO",
+    "Sapporo",
+    "札幌市",
+    "5-3 Sapporo",
+    "北区北6条西7丁目5-3",
+    "060-0806",
+    43.067639,
+    141.345301
+  ],
+  [
+    "HOKKAIDO",
+    "Sapporo",
+    "札幌市",
+    "1-10 Sapporo",
+    "東区北10条東5丁目1-10",
+    "065-0010",
+    43.074711,
+    141.360591
+  ],
+  [
+    "HOKKAIDO",
+    "Sapporo",
+    "札幌市",
+    "30-3 Sapporo",
+    "東区北10条東5丁目30-3",
+    "065-0010",
+    43.074439,
+    141.361594
+  ],
+  [
+    "HOKKAIDO",
+    "Sapporo",
+    "札幌市",
+    "8-1 Sapporo",
+    "中央区北1条東4丁目8-1",
+    "060-0031",
+    43.063902,
+    141.362293
+  ],
+  [
+    "HOKKAIDO",
+    "Sapporo",
+    "札幌市",
+    "1-22 Sapporo",
+    "北区北6条西5丁目1-22",
+    "060-0806",
+    43.068506,
+    141.347313
+  ],
+  [
+    "HOKKAIDO",
+    "Sapporo",
+    "札幌市",
+    "3-1 Sapporo",
+    "中央区北4条西6丁目3-1",
+    "060-0004",
+    43.065853,
+    141.346258
+  ],
+  [
+    "HOKKAIDO",
+    "Sapporo",
+    "札幌市",
+    "2-1 Sapporo",
+    "東区北6条東1丁目2-1",
+    "060-8799",
+    43.069463,
+    141.356034
+  ],
+  [
+    "HOKKAIDO",
+    "Sapporo",
+    "札幌市",
+    "2-5 Sapporo",
+    "中央区北5条東1丁目2-5",
+    "060-0035",
+    43.067926,
+    141.356656
+  ],
+  [
+    "HOKKAIDO",
+    "Sapporo",
+    "札幌市",
+    "6-8 Sapporo",
+    "中央区大通西4丁目6-8",
+    "060-0042",
+    43.060935,
+    141.351271
+  ],
+  [
+    "HOKKAIDO",
+    "Sapporo",
+    "札幌市",
+    "1-1 Sapporo",
+    "北区北12条西2丁目1-1",
+    "001-0012",
+    43.075287,
+    141.351208
+  ],
+  [
+    "HOKKAIDO",
+    "Sapporo",
+    "札幌市",
+    "1-4 Sapporo",
+    "中央区南1条西6丁目1-4",
+    "060-0061",
+    43.058392,
+    141.349215
+  ],
+  [
+    "HOKKAIDO",
+    "Sapporo",
+    "札幌市",
+    "4-173 Sapporo",
+    "中央区大通西10丁目4-173",
+    "060-0042",
+    43.058203,
+    141.341561
+  ],
+  [
+    "HOKKAIDO",
+    "Sapporo",
+    "札幌市",
+    "1-1 Sapporo",
+    "中央区大通西9丁目1-1",
+    "060-0042",
+    43.058921,
+    141.344224
+  ],
+  [
+    "HOKKAIDO",
+    "Sapporo",
+    "札幌市",
+    "1-7 Sapporo",
+    "中央区北1条西1丁目1-7",
+    "060-0001",
+    43.062079,
+    141.355215
+  ],
+  [
+    "HOKKAIDO",
+    "Sapporo",
+    "札幌市",
+    "3-27 Sapporo",
+    "中央区北1条西3丁目3-27",
+    "060-0001",
+    43.062958,
+    141.351762
+  ],
+  [
+    "HOKKAIDO",
+    "Sapporo",
+    "札幌市",
+    "1-5 Sapporo",
+    "中央区北1条西7丁目1-5",
+    "060-0001",
+    43.061492,
+    141.346157
+  ],
+  [
+    "HOKKAIDO",
+    "Sapporo",
+    "札幌市",
+    "2-6 Sapporo",
+    "北区北6条西4丁目2-6",
+    "060-0806",
+    43.068671,
+    141.348633
+  ],
+  [
+    "HOKKAIDO",
+    "Sapporo",
+    "札幌市",
+    "3-1 Sapporo",
+    "中央区北1条西2丁目3-1",
+    "060-0001",
+    43.063479,
+    141.354389
+  ],
+  [
+    "HOKKAIDO",
+    "Sapporo",
+    "札幌市",
+    "2-5 Sapporo",
+    "北区北7条西6丁目2-5",
+    "060-0807",
+    43.069588,
+    141.346374
+  ],
+  [
+    "HOKKAIDO",
+    "Sapporo",
+    "札幌市",
+    "2-6 Sapporo",
+    "北区北7条西1丁目2-6",
+    "060-0807",
+    43.069747,
+    141.353493
+  ],
+  [
+    "HOKKAIDO",
+    "Hakodate",
+    "函館市",
+    "11-15 Hakodate",
+    "若松町11-15",
+    "040-0063",
+    41.772637,
+    140.724867
+  ],
+  [
+    "HOKKAIDO",
+    "Hakodate",
+    "函館市",
+    "9-18 Hakodate",
+    "若松町9-18",
+    "040-0063",
+    41.772713,
+    140.725662
+  ],
+  [
+    "HOKKAIDO",
+    "Hakodate",
+    "函館市",
+    "26-6 Hakodate",
+    "新川町26-6",
+    "040-8609",
+    41.77734,
+    140.738237
+  ],
+  [
+    "HOKKAIDO",
+    "Hakodate",
+    "函館市",
+    "20-6 Hakodate",
+    "大手町20-6",
+    "040-0064",
+    41.770935,
+    140.725265
+  ],
+  [
+    "HOKKAIDO",
+    "Hakodate",
+    "函館市",
+    "22-1 Hakodate",
+    "大手町22-1",
+    "040-0064",
+    41.771938,
+    140.724383
+  ],
+  [
+    "HOKKAIDO",
+    "Hakodate",
+    "函館市",
+    "4-19 Hakodate",
+    "末広町4-19",
+    "040-0053",
+    41.763875,
+    140.716832
+  ],
+  [
+    "FUKUOKA",
+    "Fukuoka",
+    "福岡市",
+    "1-1 Fukuoka",
+    "天神2丁目1-1",
+    "810-8544",
+    33.588654,
+    130.400185
+  ],
+  [
+    "FUKUOKA",
+    "Fukuoka",
+    "福岡市",
+    "1-2-1 Fukuoka",
+    "祇園町2-1-2-1",
+    "812-0011",
+    33.593178,
+    130.41509
+  ],
+  [
+    "FUKUOKA",
+    "Fukuoka",
+    "福岡市",
+    "1-7 Fukuoka",
+    "中洲5-1-7",
+    "810-0801",
+    33.593917,
+    130.405198
+  ],
+  [
+    "FUKUOKA",
+    "Fukuoka",
+    "福岡市",
+    "3-8 Fukuoka",
+    "天神４丁目3-8",
+    "810-0001",
+    33.593288,
+    130.398227
+  ],
+  [
+    "FUKUOKA",
+    "Fukuoka",
+    "福岡市",
+    "9-5 Daimyo",
+    "大名2-9-5",
+    "810-0041",
+    33.590044,
+    130.393958
+  ],
+  [
+    "FUKUOKA",
+    "Fukuoka",
+    "福岡市",
+    "2-1 Fukuoka",
+    "住吉1-2-1",
+    "812-0018",
+    33.590778,
+    130.410699
+  ],
+  [
+    "FUKUOKA",
+    "Fukuoka",
+    "福岡市",
+    "11-1 Fukuoka",
+    "天神2-11-1",
+    "810-0001",
+    33.5907,
+    130.398752
+  ],
+  [
+    "FUKUOKA",
+    "Fukuoka",
+    "福岡市",
+    "23-12 Fukuoka",
+    "博多駅前3-23-12",
+    "812-0011",
+    33.588244,
+    130.417078
+  ],
+  [
+    "FUKUOKA",
+    "Fukuoka",
+    "福岡市",
+    "4-16 Fukuoka",
+    "中洲一丁目4-16",
+    "810-0801",
+    33.591009,
+    130.408411
+  ],
+  [
+    "FUKUOKA",
+    "Fukuoka",
+    "福岡市",
+    "11-3 Fukuoka",
+    "天神2丁目11-3",
+    "810-0001",
+    33.589934,
+    130.399039
+  ],
+  [
+    "FUKUOKA",
+    "Fukuoka",
+    "福岡市",
+    "4-1 Fukuoka",
+    "博多駅前1-4-1",
+    "812-0011",
+    33.592936,
+    130.416446
+  ],
+  [
+    "FUKUOKA",
+    "Fukuoka",
+    "福岡市",
+    "9-1 Fukuoka",
+    "中央区天神1丁目9-1",
+    "810-0001",
+    33.59109,
+    130.401434
+  ],
+  [
+    "FUKUOKA",
+    "Fukuoka",
+    "福岡市",
+    "25-1 Fukuoka",
+    "中央区今泉1-25-1",
+    "810-0021",
+    33.587423,
+    130.400815
+  ],
+  [
+    "FUKUOKA",
+    "Fukuoka",
+    "福岡市",
+    "20-2 Fukuoka",
+    "今泉1-20-2",
+    "810-0021",
+    33.586589,
+    130.398748
+  ],
+  [
+    "FUKUOKA",
+    "Fukuoka",
+    "福岡市",
+    "11-1 Fukuoka",
+    "中央区天神2-11-1",
+    "810-0001",
+    33.590817,
+    130.398729
+  ],
+  [
+    "FUKUOKA",
+    "Fukuoka",
+    "福岡市",
+    "7-14 Fukuoka",
+    "中央区天神２-7-14",
+    "810-0001",
+    33.589982,
+    130.396072
+  ],
+  [
+    "FUKUOKA",
+    "Fukuoka",
+    "福岡市",
+    "16-21 Fukuoka",
+    "中央区天神3-16-21",
+    "810-0001",
+    33.593343,
+    130.397545
+  ],
+  [
+    "FUKUOKA",
+    "Fukuoka",
+    "福岡市",
+    "6-28 Fukuoka",
+    "博多区多駅東2-6-28",
+    "812-0013",
+    33.587253,
+    130.423327
+  ],
+  [
+    "FUKUOKA",
+    "Fukuoka",
+    "福岡市",
+    "10-13 Fukuoka",
+    "博多駅東2-10-13",
+    "812-0013",
+    33.58865,
+    130.424372
+  ],
+  [
+    "FUKUOKA",
+    "Fukuoka",
+    "福岡市",
+    "7-2 Fukuoka",
+    "堅粕2-7-2",
+    "812-0043",
+    33.595695,
+    130.419727
+  ],
+  [
+    "FUKUOKA",
+    "Fukuoka",
+    "福岡市",
+    "3-1 Fukuoka",
+    "下川端町3-1",
+    "812-0027",
+    33.595038,
+    130.40576
+  ],
+  [
+    "FUKUOKA",
+    "Fukuoka",
+    "福岡市",
+    "8-12 Fukuoka",
+    "博多駅南1-8-12",
+    "812-0016",
+    33.586155,
+    130.422817
+  ],
+  [
+    "FUKUOKA",
+    "Fukuoka",
+    "福岡市",
+    "1-28 Fukuoka",
+    "多駅東1-1-28",
+    "812-0013",
+    33.592216,
+    130.422174
+  ],
+  [
+    "FUKUOKA",
+    "Fukuoka",
+    "福岡市",
+    "1-1 Fukuoka",
+    "薬院1-1-1",
+    "810-0022",
+    33.582438,
+    130.400925
+  ],
+  [
+    "FUKUOKA",
+    "Fukuoka",
+    "福岡市",
+    "13-23 Fukuoka",
+    "博多駅前2-13-23",
+    "812-0011",
+    33.590858,
+    130.415187
+  ],
+  [
+    "FUKUOKA",
+    "Fukuoka",
+    "福岡市",
+    "11-18 Fukuoka",
+    "春吉3-11-18",
+    "810-0003",
+    33.589812,
+    130.405652
+  ],
+  [
+    "FUKUOKA",
+    "Fukuoka",
+    "福岡市",
+    "4-31 Fukuoka",
+    "大名2丁目4-31",
+    "810-0041",
+    33.589124,
+    130.391552
+  ],
+  [
+    "FUKUOKA",
+    "Fukuoka",
+    "福岡市",
+    "3-12 Fukuoka",
+    "中洲一丁目3-12",
+    "810-0801",
+    33.591156,
+    130.408964
+  ],
+  [
+    "FUKUOKA",
+    "Fukuoka",
+    "福岡市",
+    "12-60 Fukuoka",
+    "大名1-12-60",
+    "810-0041",
+    33.588553,
+    130.396271
+  ],
+  [
+    "FUKUOKA",
+    "Fukuoka",
+    "福岡市",
+    "6-20 Fukuoka",
+    "中洲5丁目6-20",
+    "810-0801",
+    33.594804,
+    130.403994
+  ],
+  [
+    "FUKUOKA",
+    "Fukuoka",
+    "福岡市",
+    "2-1 Fukuoka",
+    "中洲5丁目2-1",
+    "810-0801",
+    33.593696,
+    130.405047
+  ],
+  [
+    "FUKUOKA",
+    "Chuo",
+    "中央区",
+    "12-1 Chuo",
+    "清川１丁目12-1",
+    "810-0005",
+    33.581647,
+    130.408535
+  ],
+  [
+    "FUKUOKA",
+    "Chuo",
+    "中央区",
+    "12-5 Chuo",
+    "清川一丁目12-5",
+    "810-0005",
+    33.581359,
+    130.408834
+  ],
+  [
+    "FUKUOKA",
+    "Fukuoka",
+    "福岡市",
+    "2-1 Fukuoka",
+    "博多区比恵町2-1",
+    "812-0014",
+    33.584972,
+    130.427155
+  ],
+  [
+    "FUKUOKA",
+    "Kitakyushu",
+    "北九州市",
+    "1-1 Kitakyushu",
+    "浅野1-1-1",
+    "802-0001",
+    33.886429,
+    130.883443
+  ],
+  [
+    "FUKUOKA",
+    "Kitakyushu",
+    "北九州市",
+    "2-14-5 Kokura Kita-ku Asano 2",
+    "小倉北区浅野2-2-14-5",
+    "802-0001",
+    33.887383,
+    130.884967
+  ],
+  [
+    "FUKUOKA",
+    "Kitakyushu",
+    "北九州市",
+    "14-5 Kitakyushu",
+    "小倉北区浅野2-14-5",
+    "802-0001",
+    33.887456,
+    130.884699
+  ],
+  [
+    "FUKUOKA",
+    "Kitakyushu",
+    "北九州市",
+    "5-7 Kitakyushu",
+    "京町3-5-7",
+    "802-0002",
+    33.884959,
+    130.883259
+  ],
+  [
+    "FUKUOKA",
+    "Kitakyushu",
+    "北九州市",
+    "8-8 Kitakyushu",
+    "宇佐町1-8-8",
+    "802-0016",
+    33.877548,
+    130.891686
+  ]
+];
 
-export const jpGeneratedAddresses: AddressRecord[] = regionSeeds.flatMap((region) =>
-  region.localities.flatMap((locality) =>
-    locality.streets.map((street, index) => ({
-      id: `jp-${region.code.toLowerCase()}-${locality.slug}-${street.slug}`,
-      regionCode: region.code,
-      venue: localizedNative(street.streetEn, street.streetNative),
-      recipient: defaultRecipient,
-      street: street.streetEn,
-      streetLocalized: localizedNative(street.streetEn, street.streetNative),
-      district: locality.districtEn,
-      districtLocalized: localizedMaybeNative(locality.districtEn ?? "", locality.districtNative),
-      city: locality.cityEn,
-      cityLocalized: text(locality.cityNative, locality.cityEn, locality.cityNative),
-      postalCode: locality.postalCode,
-      phone: "+81 3-3000-0000",
-      email: `jp.${region.code.toLowerCase()}.${locality.slug}.${street.slug}@example.dev`,
-      fullAddress: buildFullAddress(region.name, locality, street),
-      latitude: offsetCoordinate(locality.latitude, index, 0.0022),
-      longitude: offsetCoordinate(locality.longitude, index, 0.0027)
-    }))
-  )
+export const jpGeneratedAddresses = buildCompactJapanAddresses(
+  jpGeneratedRegions,
+  jpCompactTuples
 );

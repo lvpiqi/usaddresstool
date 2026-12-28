@@ -1,321 +1,3020 @@
-import { buildGeneratedCountryData, locality, street, text } from "./generated-country-utils";
+import {
+  buildCompactHongKongAddresses,
+  text,
+  type CompactHkTuple
+} from "./generated-country-utils";
+import type { RegionRecord } from "./countries";
 
-const hkData = buildGeneratedCountryData(
-  "hk",
+export const hkGeneratedRegions: RegionRecord[] = [
+  { code: "HKI", name: text("港岛", "Hong Kong Island", "香港島") },
+  { code: "KOW", name: text("九龙", "Kowloon", "九龍") },
+  { code: "NT", name: text("新界", "New Territories", "新界") }
+];
+
+const hkCompactTuples: readonly CompactHkTuple[] = [
   [
-    {
-      code: "HKI",
-      name: text("港岛", "Hong Kong Island", "香港島"),
-      localities: [
-        locality("central", "Hong Kong", "000000", 22.2819, 114.1586, [
-          street("queens", "33 Queen's Road Central"),
-          street("desvoeux", "12 Des Voeux Road Central"),
-          street("icehouse", "18 Ice House Street"),
-          street("wellington", "88 Wellington Street")
-        ], {
-          cityZh: "香港",
-          cityJa: "香港",
-          districtEn: "Central",
-          districtZh: "中环",
-          districtJa: "セントラル"
-        }),
-        locality("admiralty", "Hong Kong", "000000", 22.2797, 114.1652, [
-          street("harcourt", "18 Harcourt Road"),
-          street("cotton", "3 Cotton Tree Drive"),
-          street("queens-east", "46 Queen's Road East"),
-          street("garden", "1 Garden Road")
-        ], {
-          cityZh: "香港",
-          cityJa: "香港",
-          districtEn: "Admiralty",
-          districtZh: "金钟",
-          districtJa: "アドミラルティ"
-        }),
-        locality("wanchai", "Hong Kong", "000000", 22.2775, 114.1756, [
-          street("hennessy", "188 Hennessy Road"),
-          street("johnston", "60 Johnston Road"),
-          street("lockhart", "208 Lockhart Road"),
-          street("fenwick", "15 Fenwick Street")
-        ], {
-          cityZh: "香港",
-          cityJa: "香港",
-          districtEn: "Wan Chai",
-          districtZh: "湾仔",
-          districtJa: "灣仔"
-        }),
-        locality("causeway-bay", "Hong Kong", "000000", 22.2809, 114.185, [
-          street("yee-woo", "28 Yee Wo Street"),
-          street("great-george", "12 Great George Street"),
-          street("lee-garden", "33 Lee Garden Road"),
-          street("paterson", "5 Paterson Street")
-        ], {
-          cityZh: "香港",
-          cityJa: "香港",
-          districtEn: "Causeway Bay",
-          districtZh: "铜锣湾",
-          districtJa: "コーズウェイベイ"
-        }),
-        locality("north-point", "Hong Kong", "000000", 22.2909, 114.2004, [
-          street("kings", "438 King's Road"),
-          street("java", "98 Java Road"),
-          street("electric", "180 Electric Road"),
-          street("marble", "25 Marble Road")
-        ], {
-          cityZh: "香港",
-          cityJa: "香港",
-          districtEn: "North Point",
-          districtZh: "北角",
-          districtJa: "ノースポイント"
-        }),
-        locality("quarry-bay", "Hong Kong", "000000", 22.2871, 114.2122, [
-          street("taikoo", "12 Taikoo Shing Road"),
-          street("hoysuen", "3 Hoi Shuen Road"),
-          street("tongchong", "1067 King's Road"),
-          street("shipyard", "8 Shipyard Lane")
-        ], {
-          cityZh: "香港",
-          cityJa: "香港",
-          districtEn: "Quarry Bay",
-          districtZh: "鲗鱼涌",
-          districtJa: "クオリーベイ"
-        }),
-        locality("sheungwan", "Hong Kong", "000000", 22.2867, 114.1508, [
-          street("bonham", "75 Bonham Strand"),
-          street("wing-lok", "162 Wing Lok Street"),
-          street("man-wa", "1 Man Wa Lane"),
-          street("jervois", "52 Jervois Street")
-        ], {
-          cityZh: "香港",
-          cityJa: "香港",
-          districtEn: "Sheung Wan",
-          districtZh: "上环",
-          districtJa: "上環"
-        }),
-        locality("kennedy-town", "Hong Kong", "000000", 22.2828, 114.1286, [
-          street("davis", "28 Davis Street"),
-          street("belchers", "1 Belcher's Street"),
-          street("cadogan", "9 Cadogan Street"),
-          street("catchick", "88 Catchick Street")
-        ], {
-          cityZh: "香港",
-          cityJa: "香港",
-          districtEn: "Kennedy Town",
-          districtZh: "坚尼地城",
-          districtJa: "ケネディタウン"
-        })
-      ]
-    },
-    {
-      code: "KOW",
-      name: text("九龙", "Kowloon", "九龍"),
-      localities: [
-        locality("tsim-sha-tsui", "Hong Kong", "000000", 22.2965, 114.1722, [
-          street("salisbury", "10 Salisbury Road"),
-          street("canton", "30 Canton Road"),
-          street("nathan", "63 Nathan Road"),
-          street("austin", "5 Austin Road")
-        ], {
-          cityZh: "香港",
-          cityJa: "香港",
-          districtEn: "Tsim Sha Tsui",
-          districtZh: "尖沙咀",
-          districtJa: "尖沙咀"
-        }),
-        locality("mong-kok", "Hong Kong", "000000", 22.3193, 114.1694, [
-          street("argyle", "77 Argyle Street"),
-          street("sai-yeung", "59 Sai Yeung Choi Street South"),
-          street("nathan", "701 Nathan Road"),
-          street("dundas", "56 Dundas Street")
-        ], {
-          cityZh: "香港",
-          cityJa: "香港",
-          districtEn: "Mong Kok",
-          districtZh: "旺角",
-          districtJa: "旺角"
-        }),
-        locality("yau-ma-tei", "Hong Kong", "000000", 22.3135, 114.1704, [
-          street("portland", "555 Portland Street"),
-          street("woosung", "120 Woosung Street"),
-          street("reclamation", "180 Reclamation Street"),
-          street("man-ming", "8 Man Ming Lane")
-        ], {
-          cityZh: "香港",
-          cityJa: "香港",
-          districtEn: "Yau Ma Tei",
-          districtZh: "油麻地",
-          districtJa: "油麻地"
-        }),
-        locality("jordan", "Hong Kong", "000000", 22.3057, 114.1717, [
-          street("jordan", "18 Jordan Road"),
-          street("austin", "23 Austin Road"),
-          street("temple", "105 Temple Street"),
-          street("chi-wo", "7 Chi Wo Street")
-        ], {
-          cityZh: "香港",
-          cityJa: "香港",
-          districtEn: "Jordan",
-          districtZh: "佐敦",
-          districtJa: "ジョーダン"
-        }),
-        locality("kowloon-tong", "Hong Kong", "000000", 22.3368, 114.176, [
-          street("waterloo", "170 Waterloo Road"),
-          street("suffolk", "8 Suffolk Road"),
-          street("kent", "3 Kent Road"),
-          street("essex", "14 Essex Crescent")
-        ], {
-          cityZh: "香港",
-          cityJa: "香港",
-          districtEn: "Kowloon Tong",
-          districtZh: "九龙塘",
-          districtJa: "九龍塘"
-        }),
-        locality("kwun-tong", "Hong Kong", "000000", 22.31, 114.2252, [
-          street("hoi-yuen", "58 Hoi Yuen Road"),
-          street("how-ming", "72 How Ming Street"),
-          street("wai-yip", "88 Wai Yip Street"),
-          street("kung-ngam", "15 Kung Ngam Village Road")
-        ], {
-          cityZh: "香港",
-          cityJa: "香港",
-          districtEn: "Kwun Tong",
-          districtZh: "观塘",
-          districtJa: "観塘"
-        }),
-        locality("sham-shui-po", "Hong Kong", "000000", 22.3301, 114.1595, [
-          street("lai-chi-kok", "333 Lai Chi Kok Road"),
-          street("fuk-wa", "88 Fuk Wa Street"),
-          street("pei-ho", "34 Pei Ho Street"),
-          street("ki-lung", "202 Ki Lung Street")
-        ], {
-          cityZh: "香港",
-          cityJa: "香港",
-          districtEn: "Sham Shui Po",
-          districtZh: "深水埗",
-          districtJa: "深水埗"
-        }),
-        locality("hung-hom", "Hong Kong", "000000", 22.3032, 114.1829, [
-          street("man-tai", "12 Man Tai Street"),
-          street("tak-man", "68 Tak Man Street"),
-          street("hung-luen", "9 Hung Luen Road"),
-          street("whampoa", "6 Whampoa Street")
-        ], {
-          cityZh: "香港",
-          cityJa: "香港",
-          districtEn: "Hung Hom",
-          districtZh: "红磡",
-          districtJa: "紅磡"
-        })
-      ]
-    },
-    {
-      code: "NT",
-      name: text("新界", "New Territories", "新界"),
-      localities: [
-        locality("sha-tin", "Hong Kong", "000000", 22.383, 114.1889, [
-          street("tai-chung", "18 Tai Chung Kiu Road"),
-          street("lek-yuen", "2 Lek Yuen Street"),
-          street("sha-tin-centre", "21 Sha Tin Centre Street"),
-          street("fo-tan", "6 Fo Tan Road")
-        ], {
-          cityZh: "香港",
-          cityJa: "香港",
-          districtEn: "Sha Tin",
-          districtZh: "沙田",
-          districtJa: "沙田"
-        }),
-        locality("tsuen-wan", "Hong Kong", "000000", 22.3735, 114.1183, [
-          street("sha-tsui", "28 Sha Tsui Road"),
-          street("castle-peak", "388 Castle Peak Road"),
-          street("tai-ho", "15 Tai Ho Road"),
-          street("yeung-uk", "12 Yeung Uk Road")
-        ], {
-          cityZh: "香港",
-          cityJa: "香港",
-          districtEn: "Tsuen Wan",
-          districtZh: "荃湾",
-          districtJa: "荃灣"
-        }),
-        locality("tuen-mun", "Hong Kong", "000000", 22.3914, 113.9777, [
-          street("heung-sze", "1 Heung Sze Wui Road"),
-          street("tuen-mun-heung", "98 Tuen Mun Heung Sze Wui Road"),
-          street("hoi-wing", "3 Hoi Wing Road"),
-          street("wu-chui", "9 Wu Chui Road")
-        ], {
-          cityZh: "香港",
-          cityJa: "香港",
-          districtEn: "Tuen Mun",
-          districtZh: "屯门",
-          districtJa: "屯門"
-        }),
-        locality("yuen-long", "Hong Kong", "000000", 22.4455, 114.0336, [
-          street("kau-yuk", "20 Kau Yuk Road"),
-          street("castle-peak", "150 Castle Peak Road Yuen Long"),
-          street("fung-yau", "18 Fung Yau Street North"),
-          street("on-ning", "7 On Ning Road")
-        ], {
-          cityZh: "香港",
-          cityJa: "香港",
-          districtEn: "Yuen Long",
-          districtZh: "元朗",
-          districtJa: "元朗"
-        }),
-        locality("tai-po", "Hong Kong", "000000", 22.4508, 114.168, [
-          street("kwong-fuk", "22 Kwong Fuk Road"),
-          street("on-chee", "8 On Chee Road"),
-          street("tai-po-tai", "3 Tai Po Tai Wo Road"),
-          street("po-heung", "12 Po Heung Street")
-        ], {
-          cityZh: "香港",
-          cityJa: "香港",
-          districtEn: "Tai Po",
-          districtZh: "大埔",
-          districtJa: "大埔"
-        }),
-        locality("tseung-kwan-o", "Hong Kong", "000000", 22.3077, 114.2596, [
-          street("tong-chun", "9 Tong Chun Street"),
-          street("tong-yin", "3 Tong Yin Street"),
-          street("wan-po", "6 Wan Po Road"),
-          street("po-yap", "12 Po Yap Road")
-        ], {
-          cityZh: "香港",
-          cityJa: "香港",
-          districtEn: "Tseung Kwan O",
-          districtZh: "将军澳",
-          districtJa: "将軍澳"
-        }),
-        locality("tung-chung", "Hong Kong", "000000", 22.2897, 113.9419, [
-          street("tat-tung", "20 Tat Tung Road"),
-          street("tat-tung-west", "8 Tat Tung Road"),
-          street("tat-tung-east", "5 Ying Hei Road"),
-          street("shun-tung", "7 Shun Tung Road")
-        ], {
-          cityZh: "香港",
-          cityJa: "香港",
-          districtEn: "Tung Chung",
-          districtZh: "东涌",
-          districtJa: "東涌"
-        }),
-        locality("fanling", "Hong Kong", "000000", 22.4918, 114.141, [
-          street("wo-fung", "11 Wo Fung Street"),
-          street("lian-foo", "7 Luen Wo Road"),
-          street("jockey-club", "88 Jockey Club Road"),
-          street("san-wan", "3 San Wan Road")
-        ], {
-          cityZh: "香港",
-          cityJa: "香港",
-          districtEn: "Fanling",
-          districtZh: "粉岭",
-          districtJa: "粉嶺"
-        })
-      ]
-    }
+    "HKI",
+    "Central",
+    "中環",
+    "48 Staunton Street",
+    "士丹頓街48號",
+    "000000",
+    22.282661,
+    114.151967
   ],
-  {
-    countryLabel: text("香港", "Hong Kong", "香港"),
-    defaultPhone: "+852 2000 0000",
-    format: "hk"
-  }
-);
+  [
+    "HKI",
+    "Central",
+    "中環",
+    "189 Des Voeux Road Central",
+    "德輔道中189號",
+    "000000",
+    22.286041,
+    114.153893
+  ],
+  [
+    "HKI",
+    "Central",
+    "中環",
+    "14-24 Wellington Street",
+    "威靈頓街14-24號",
+    "000000",
+    22.281099,
+    114.155892
+  ],
+  [
+    "HKI",
+    "Central",
+    "中環",
+    "15 Queen's Road Central",
+    "皇后大道中15號",
+    "000000",
+    22.280817,
+    114.157722
+  ],
+  [
+    "HKI",
+    "Central",
+    "中環",
+    "5 Edinburgh Square",
+    "愛丁堡廣場5號",
+    "000000",
+    22.282139,
+    114.160927
+  ],
+  [
+    "HKI",
+    "Central",
+    "中環",
+    "8 Finance Street",
+    "金融街8號",
+    "000000",
+    22.28449,
+    114.158146
+  ],
+  [
+    "HKI",
+    "Central",
+    "中環",
+    "6 Wing Kut Street",
+    "永吉街6號",
+    "000000",
+    22.285024,
+    114.15372
+  ],
+  [
+    "HKI",
+    "Central",
+    "中環",
+    "15 Wing Wo Street",
+    "永和街15號",
+    "000000",
+    22.285236,
+    114.153709
+  ],
+  [
+    "HKI",
+    "Central",
+    "中環",
+    "1 Harbour View Street",
+    "港景街1號",
+    "000000",
+    22.284519,
+    114.157998
+  ],
+  [
+    "HKI",
+    "Central",
+    "中環",
+    "34 Graham Street",
+    "嘉咸街34號",
+    "000000",
+    22.282751,
+    114.153352
+  ],
+  [
+    "HKI",
+    "Central",
+    "中環",
+    "1-7 Theatre Lane",
+    "戲院里1-7號",
+    "000000",
+    22.282055,
+    114.156532
+  ],
+  [
+    "HKI",
+    "Central",
+    "中環",
+    "10 Shin Hing Street",
+    "善慶街10號",
+    "000000",
+    22.283965,
+    114.152107
+  ],
+  [
+    "HKI",
+    "Central",
+    "中環",
+    "18 Wing Kut Street",
+    "永吉街18號",
+    "000000",
+    22.285118,
+    114.15394
+  ],
+  [
+    "HKI",
+    "Central",
+    "中環",
+    "5 Queen's Road Central",
+    "皇后大道中5號",
+    "000000",
+    22.280164,
+    114.158798
+  ],
+  [
+    "HKI",
+    "Central",
+    "中環",
+    "16 Harcourt Road",
+    "夏慤道16號",
+    "000000",
+    22.280012,
+    114.163899
+  ],
+  [
+    "HKI",
+    "Central",
+    "中環",
+    "8 Lyndhurst Terrace",
+    "擺花街8號",
+    "000000",
+    22.28238,
+    114.15483
+  ],
+  [
+    "HKI",
+    "Sheung Wan",
+    "上環",
+    "322-324 Des Voeux Road Central",
+    "德輔道中322-324號",
+    "000000",
+    22.286735,
+    114.150332
+  ],
+  [
+    "HKI",
+    "Sheung Wan",
+    "上環",
+    "345 Queen's Road Central",
+    "皇后大道中345號",
+    "000000",
+    22.286154,
+    114.149526
+  ],
+  [
+    "HKI",
+    "Sheung Wan",
+    "上環",
+    "7 On Tai Street",
+    "安泰街7號",
+    "000000",
+    22.287143,
+    114.150083
+  ],
+  [
+    "HKI",
+    "Sheung Wan",
+    "上環",
+    "1 Cleverly Street",
+    "急庇利街1號",
+    "000000",
+    22.287245,
+    114.151435
+  ],
+  [
+    "HKI",
+    "Sheung Wan",
+    "上環",
+    "87 Wing Lok Street",
+    "永樂街87號",
+    "000000",
+    22.285867,
+    114.151993
+  ],
+  [
+    "HKI",
+    "Sheung Wan",
+    "上環",
+    "100 Des Voeux Road West",
+    "德輔道西100號",
+    "000000",
+    22.287688,
+    114.145645
+  ],
+  [
+    "HKI",
+    "Sheung Wan",
+    "上環",
+    "38 Bonham Strand",
+    "文咸東街38號",
+    "000000",
+    22.285741,
+    114.151649
+  ],
+  [
+    "HKI",
+    "Sheung Wan",
+    "上環",
+    "161 Hollywood Road",
+    "荷李活道161號",
+    "000000",
+    22.284318,
+    114.150042
+  ],
+  [
+    "HKI",
+    "Sheung Wan",
+    "上環",
+    "23 Jervois Street",
+    "蘇杭街23號",
+    "000000",
+    22.285082,
+    114.152299
+  ],
+  [
+    "HKI",
+    "Sheung Wan",
+    "上環",
+    "268 Des Voeux Road Central",
+    "德輔道中268號",
+    "000000",
+    22.286501,
+    114.15171
+  ],
+  [
+    "HKI",
+    "Sheung Wan",
+    "上環",
+    "21 Elgin Street",
+    "伊利近街21號",
+    "000000",
+    22.282106,
+    114.152184
+  ],
+  [
+    "HKI",
+    "Sheung Wan",
+    "上環",
+    "7-11 Mercer Street",
+    "孖沙街7-11號",
+    "000000",
+    22.285443,
+    114.151838
+  ],
+  [
+    "HKI",
+    "Sheung Wan",
+    "上環",
+    "108 Hollywood Road",
+    "荷李活道108號",
+    "000000",
+    22.283877,
+    114.150674
+  ],
+  [
+    "HKI",
+    "Sheung Wan",
+    "上環",
+    "64 Bonham Strand",
+    "文咸東街64號",
+    "000000",
+    22.285875,
+    114.150859
+  ],
+  [
+    "HKI",
+    "Wan Chai",
+    "灣仔",
+    "130-138 Hennessy Road",
+    "軒尼詩道130-138號",
+    "000000",
+    22.277289,
+    114.173012
+  ],
+  [
+    "HKI",
+    "Wan Chai",
+    "灣仔",
+    "379-389 Jaffe Road",
+    "謝斐道379-389號",
+    "000000",
+    22.28004,
+    114.17968
+  ],
+  [
+    "HKI",
+    "Wan Chai",
+    "灣仔",
+    "95 Queensway",
+    "金鐘道95號",
+    "000000",
+    22.278809,
+    114.165115
+  ],
+  [
+    "HKI",
+    "Wan Chai",
+    "灣仔",
+    "8-12 Fenwick Street",
+    "分域街8-12號",
+    "000000",
+    22.27801,
+    114.170474
+  ],
+  [
+    "HKI",
+    "Wan Chai",
+    "灣仔",
+    "145 Hennessy Road",
+    "軒尼詩道145號",
+    "000000",
+    22.27777,
+    114.17314
+  ],
+  [
+    "HKI",
+    "Wan Chai",
+    "灣仔",
+    "176 Hennessy Road",
+    "軒尼詩道176號",
+    "000000",
+    22.277531,
+    114.173946
+  ],
+  [
+    "HKI",
+    "Wan Chai",
+    "灣仔",
+    "218 Wan Chai Road",
+    "灣仔道218號",
+    "000000",
+    22.277887,
+    114.178405
+  ],
+  [
+    "HKI",
+    "Wan Chai",
+    "灣仔",
+    "178-186 Johnston Road",
+    "莊士敦道178-186號",
+    "000000",
+    22.276931,
+    114.175604
+  ],
+  [
+    "HKI",
+    "Wan Chai",
+    "灣仔",
+    "88 Queensway",
+    "金鐘道88號",
+    "000000",
+    22.277593,
+    114.166175
+  ],
+  [
+    "HKI",
+    "Wan Chai",
+    "灣仔",
+    "248 Queen's Road East",
+    "皇后大道東248號",
+    "000000",
+    22.27456,
+    114.173485
+  ],
+  [
+    "HKI",
+    "Wan Chai",
+    "灣仔",
+    "2-10 Swatow Street",
+    "汕頭街2-10號",
+    "000000",
+    22.275412,
+    114.171625
+  ],
+  [
+    "HKI",
+    "Wan Chai",
+    "灣仔",
+    "90 Jaffe Road",
+    "謝斐道90號",
+    "000000",
+    22.278487,
+    114.171528
+  ],
+  [
+    "HKI",
+    "Wan Chai",
+    "灣仔",
+    "151-163 Wan Chai Road",
+    "灣仔道151-163號",
+    "000000",
+    22.27668,
+    114.17656
+  ],
+  [
+    "HKI",
+    "Wan Chai",
+    "灣仔",
+    "18 Harcourt Road",
+    "夏慤道18號",
+    "000000",
+    22.27908,
+    114.165579
+  ],
+  [
+    "HKI",
+    "Wan Chai",
+    "灣仔",
+    "1C Stewart Road",
+    "史釗域道1C號",
+    "000000",
+    22.27825,
+    114.176653
+  ],
+  [
+    "HKI",
+    "Wan Chai",
+    "灣仔",
+    "59-65 Spring Garden Lane",
+    "春園街59-65號",
+    "000000",
+    22.275104,
+    114.172427
+  ],
+  [
+    "HKI",
+    "Wan Chai",
+    "灣仔",
+    "220 Wan Chai Road",
+    "灣仔道220號",
+    "000000",
+    22.27791,
+    114.17852
+  ],
+  [
+    "HKI",
+    "Wan Chai",
+    "灣仔",
+    "138 Gloucester Road",
+    "告士打道138號",
+    "000000",
+    22.27913,
+    114.17653
+  ],
+  [
+    "HKI",
+    "Wan Chai",
+    "灣仔",
+    "183 Queen's Road East",
+    "皇后大道東183號",
+    "000000",
+    22.274602,
+    114.171988
+  ],
+  [
+    "HKI",
+    "Wan Chai",
+    "灣仔",
+    "8-9 Sun Street",
+    "日街8-9號",
+    "000000",
+    22.276415,
+    114.168809
+  ],
+  [
+    "HKI",
+    "Causeway Bay",
+    "銅鑼灣",
+    "506 Lockhart Road",
+    "駱克道506號",
+    "000000",
+    22.280545,
+    114.183312
+  ],
+  [
+    "HKI",
+    "Causeway Bay",
+    "銅鑼灣",
+    "70 Lee Garden Road",
+    "利園山道70號",
+    "000000",
+    22.278238,
+    114.184021
+  ],
+  [
+    "HKI",
+    "Causeway Bay",
+    "銅鑼灣",
+    "9-11 Pennington Street",
+    "邊寧頓街9-11號",
+    "000000",
+    22.278922,
+    114.185996
+  ],
+  [
+    "HKI",
+    "Causeway Bay",
+    "銅鑼灣",
+    "42 Electric Road",
+    "電氣道42號",
+    "000000",
+    22.283412,
+    114.191819
+  ],
+  [
+    "HKI",
+    "Causeway Bay",
+    "銅鑼灣",
+    "60 Electric Road",
+    "電氣道60號",
+    "000000",
+    22.283849,
+    114.191799
+  ],
+  [
+    "HKI",
+    "Causeway Bay",
+    "銅鑼灣",
+    "74-78 Electric Road",
+    "電氣道74-78號",
+    "000000",
+    22.284223,
+    114.19177
+  ],
+  [
+    "HKI",
+    "Causeway Bay",
+    "銅鑼灣",
+    "274 Gloucester Road",
+    "告士打道274號",
+    "000000",
+    22.281778,
+    114.183337
+  ],
+  [
+    "HKI",
+    "Causeway Bay",
+    "銅鑼灣",
+    "13 Pennington Street",
+    "邊寧頓街13號",
+    "000000",
+    22.278672,
+    114.185995
+  ],
+  [
+    "HKI",
+    "Causeway Bay",
+    "銅鑼灣",
+    "255-257 Gloucester Road",
+    "告士打道255-257號",
+    "000000",
+    22.281485,
+    114.182375
+  ],
+  [
+    "HKI",
+    "North Point",
+    "北角",
+    "290-304 King's Road",
+    "英皇道290-304號",
+    "000000",
+    22.29003,
+    114.195529
+  ],
+  [
+    "HKI",
+    "North Point",
+    "北角",
+    "3 Shu Kuk Street",
+    "書局街3號",
+    "000000",
+    22.290584,
+    114.200376
+  ],
+  [
+    "HKI",
+    "North Point",
+    "北角",
+    "8 North Point Road",
+    "北角道8號",
+    "000000",
+    22.291004,
+    114.196889
+  ],
+  [
+    "HKI",
+    "North Point",
+    "北角",
+    "8A North Point Road",
+    "北角道8A號",
+    "000000",
+    22.29112,
+    114.19672
+  ],
+  [
+    "HKI",
+    "North Point",
+    "北角",
+    "135-145 King's Road",
+    "英皇道135-145號",
+    "000000",
+    22.288088,
+    114.193154
+  ],
+  [
+    "HKI",
+    "North Point",
+    "北角",
+    "123 Java Road",
+    "渣華道123號",
+    "000000",
+    22.293007,
+    114.200215
+  ],
+  [
+    "HKI",
+    "North Point",
+    "北角",
+    "10-16 Fort Street",
+    "堡壘街10-16號",
+    "000000",
+    22.289552,
+    114.196512
+  ],
+  [
+    "HKI",
+    "North Point",
+    "北角",
+    "25A Kam Ping Street",
+    "錦屏街25A號",
+    "000000",
+    22.290362,
+    114.200337
+  ],
+  [
+    "HKI",
+    "North Point",
+    "北角",
+    "29 Kam Ping Street",
+    "錦屏街29號",
+    "000000",
+    22.290292,
+    114.200353
+  ],
+  [
+    "HKI",
+    "North Point",
+    "北角",
+    "21 Kam Ping Street",
+    "錦屏街21號",
+    "000000",
+    22.290417,
+    114.200053
+  ],
+  [
+    "HKI",
+    "North Point",
+    "北角",
+    "193-209 King's Road",
+    "英皇道193-209號",
+    "000000",
+    22.28934,
+    114.194261
+  ],
+  [
+    "HKI",
+    "North Point",
+    "北角",
+    "321 Java Road",
+    "渣華道321號",
+    "000000",
+    22.292704,
+    114.206845
+  ],
+  [
+    "HKI",
+    "Quarry Bay",
+    "鰂魚涌",
+    "1 Kornhill Road",
+    "康山道1號",
+    "000000",
+    22.284903,
+    114.21583
+  ],
+  [
+    "HKI",
+    "Quarry Bay",
+    "鰂魚涌",
+    "29 Taikoo Shing Road",
+    "太古城道29號",
+    "000000",
+    22.286056,
+    114.215913
+  ],
+  [
+    "HKI",
+    "Quarry Bay",
+    "鰂魚涌",
+    "23 Tong Chong Street",
+    "糖廠街23號",
+    "000000",
+    22.287539,
+    114.211429
+  ],
+  [
+    "HKI",
+    "Quarry Bay",
+    "鰂魚涌",
+    "51-53 Pan Hoi Street",
+    "濱海街51-53號",
+    "000000",
+    22.28647,
+    114.21143
+  ],
+  [
+    "HKI",
+    "Quarry Bay",
+    "鰂魚涌",
+    "3 Tai Yue Avenue",
+    "太裕路3號",
+    "000000",
+    22.28651,
+    114.214243
+  ],
+  [
+    "HKI",
+    "Quarry Bay",
+    "鰂魚涌",
+    "26 Taikoo Shing Road",
+    "太古城道26號",
+    "000000",
+    22.28664,
+    114.21522
+  ],
+  [
+    "HKI",
+    "Quarry Bay",
+    "鰂魚涌",
+    "23 Shau Kei Wan Road",
+    "筲箕灣道23號",
+    "000000",
+    22.28366,
+    114.22091
+  ],
+  [
+    "HKI",
+    "Quarry Bay",
+    "鰂魚涌",
+    "4-6 Hoi Wan Street",
+    "海灣街4-6號",
+    "000000",
+    22.288059,
+    114.211499
+  ],
+  [
+    "HKI",
+    "Quarry Bay",
+    "鰂魚涌",
+    "13-15 Hoi Kwong Street",
+    "海光街13-15號",
+    "000000",
+    22.287546,
+    114.211145
+  ],
+  [
+    "HKI",
+    "Quarry Bay",
+    "鰂魚涌",
+    "25 Westlands Road",
+    "華蘭路25號",
+    "000000",
+    22.287549,
+    114.213085
+  ],
+  [
+    "HKI",
+    "Kennedy Town",
+    "堅尼地城",
+    "50 Pok Fu Lam Road",
+    "薄扶林道50號",
+    "000000",
+    22.285218,
+    114.139445
+  ],
+  [
+    "HKI",
+    "Kennedy Town",
+    "堅尼地城",
+    "46A Belcher's Street",
+    "卑路乍街46A號",
+    "000000",
+    22.28272,
+    114.129389
+  ],
+  [
+    "HKI",
+    "Kennedy Town",
+    "堅尼地城",
+    "21 North Street",
+    "北街21號",
+    "000000",
+    22.28334,
+    114.129098
+  ],
+  [
+    "HKI",
+    "Kennedy Town",
+    "堅尼地城",
+    "1 Victoria Road",
+    "域多利道1號",
+    "000000",
+    22.282113,
+    114.126026
+  ],
+  [
+    "HKI",
+    "Kennedy Town",
+    "堅尼地城",
+    "8 Belcher's Street",
+    "卑路乍街8號",
+    "000000",
+    22.284948,
+    114.133293
+  ],
+  [
+    "HKI",
+    "Kennedy Town",
+    "堅尼地城",
+    "11 Pok Fu Lam Road",
+    "薄扶林道11號",
+    "000000",
+    22.286554,
+    114.140172
+  ],
+  [
+    "HKI",
+    "Kennedy Town",
+    "堅尼地城",
+    "44B Belcher's Street",
+    "卑路乍街44B號",
+    "000000",
+    22.282742,
+    114.129514
+  ],
+  [
+    "HKI",
+    "Kennedy Town",
+    "堅尼地城",
+    "1-15 Victoria Road",
+    "域多利道1-15號",
+    "000000",
+    22.282088,
+    114.125709
+  ],
+  [
+    "HKI",
+    "Kennedy Town",
+    "堅尼地城",
+    "67-69 Bonham Road",
+    "般咸道67-69號",
+    "000000",
+    22.284522,
+    114.138798
+  ],
+  [
+    "HKI",
+    "Kennedy Town",
+    "堅尼地城",
+    "54A Pok Fu Lam Road",
+    "薄扶林道54A號",
+    "000000",
+    22.284916,
+    114.139282
+  ],
+  [
+    "HKI",
+    "Shau Kei Wan",
+    "筲箕灣",
+    "28 Shau Kei Wan Main Street East",
+    "筲箕灣東大街28號",
+    "000000",
+    22.280136,
+    114.230282
+  ],
+  [
+    "HKI",
+    "Shau Kei Wan",
+    "筲箕灣",
+    "2 Po Man Street",
+    "寶文街2號",
+    "000000",
+    22.278481,
+    114.22883
+  ],
+  [
+    "HKI",
+    "Shau Kei Wan",
+    "筲箕灣",
+    "333 Shau Kei Wan Road",
+    "筲箕灣道333號",
+    "000000",
+    22.27796,
+    114.226952
+  ],
+  [
+    "HKI",
+    "Shau Kei Wan",
+    "筲箕灣",
+    "22 Shau Kei Wan Main Street East",
+    "筲箕灣東大街22號",
+    "000000",
+    22.280352,
+    114.23039
+  ],
+  [
+    "HKI",
+    "Shau Kei Wan",
+    "筲箕灣",
+    "51 Shau Kei Wan Main Street East",
+    "筲箕灣東大街51號",
+    "000000",
+    22.280259,
+    114.230549
+  ],
+  [
+    "HKI",
+    "Shau Kei Wan",
+    "筲箕灣",
+    "9 Miu Tung Street",
+    "廟東街9號",
+    "000000",
+    22.280128,
+    114.230779
+  ],
+  [
+    "HKI",
+    "Central",
+    "中環",
+    "2 Glenealy",
+    "己連拿利2號",
+    "000000",
+    22.279703,
+    114.155237
+  ],
+  [
+    "HKI",
+    "Central",
+    "中環",
+    "97 Wellington Street",
+    "威靈頓街97號",
+    "000000",
+    22.283634,
+    114.154369
+  ],
+  [
+    "HKI",
+    "Wan Chai",
+    "灣仔",
+    "298 Hennessy Road",
+    "軒尼詩道298號",
+    "000000",
+    22.277988,
+    114.177519
+  ],
+  [
+    "KOW",
+    "Tsim Sha Tsui",
+    "尖沙咀",
+    "22 Salisbury Road",
+    "梳士巴利道22號",
+    "000000",
+    22.295457,
+    114.172018
+  ],
+  [
+    "KOW",
+    "Tsim Sha Tsui",
+    "尖沙咀",
+    "14 Science Museum Road",
+    "科學館道14號",
+    "000000",
+    22.300392,
+    114.178465
+  ],
+  [
+    "KOW",
+    "Tsim Sha Tsui",
+    "尖沙咀",
+    "36-44 Nathan Road",
+    "彌敦道36-44號",
+    "000000",
+    22.296553,
+    114.172882
+  ],
+  [
+    "KOW",
+    "Tsim Sha Tsui",
+    "尖沙咀",
+    "106 Austin Road",
+    "柯士甸道106號",
+    "000000",
+    22.303185,
+    114.17244
+  ],
+  [
+    "KOW",
+    "Tsim Sha Tsui",
+    "尖沙咀",
+    "144 Austin Road",
+    "柯士甸道144號",
+    "000000",
+    22.303247,
+    114.174293
+  ],
+  [
+    "KOW",
+    "Tsim Sha Tsui",
+    "尖沙咀",
+    "390 Haiphong Road",
+    "海防道390號",
+    "000000",
+    22.297875,
+    114.170078
+  ],
+  [
+    "KOW",
+    "Tsim Sha Tsui",
+    "尖沙咀",
+    "23 Parkes Street",
+    "白加士街23號",
+    "000000",
+    22.30397,
+    114.17057
+  ],
+  [
+    "KOW",
+    "Tsim Sha Tsui",
+    "尖沙咀",
+    "3 Hau Fook Street",
+    "厚福街3號",
+    "000000",
+    22.299475,
+    114.174026
+  ],
+  [
+    "KOW",
+    "Tsim Sha Tsui",
+    "尖沙咀",
+    "284 Temple Street",
+    "廟街284號",
+    "000000",
+    22.303933,
+    114.169809
+  ],
+  [
+    "KOW",
+    "Tsim Sha Tsui",
+    "尖沙咀",
+    "154-156 Austin Road",
+    "柯士甸道154-156號",
+    "000000",
+    22.303312,
+    114.175489
+  ],
+  [
+    "KOW",
+    "Tsim Sha Tsui",
+    "尖沙咀",
+    "63 Nathan Road",
+    "彌敦道63號",
+    "000000",
+    22.297301,
+    114.171964
+  ],
+  [
+    "KOW",
+    "Jordan",
+    "佐敦",
+    "94 Shanghai Street",
+    "上海街94號",
+    "000000",
+    22.30529,
+    114.169306
+  ],
+  [
+    "KOW",
+    "Jordan",
+    "佐敦",
+    "11-12 Tak Hing Street",
+    "德興街11-12號",
+    "000000",
+    22.304968,
+    114.172189
+  ],
+  [
+    "KOW",
+    "Jordan",
+    "佐敦",
+    "1 Tak Hing Street",
+    "德興街1號",
+    "000000",
+    22.304067,
+    114.172371
+  ],
+  [
+    "KOW",
+    "Jordan",
+    "佐敦",
+    "31-37 Jordan Road",
+    "佐敦道31-37號",
+    "000000",
+    22.305385,
+    114.170516
+  ],
+  [
+    "KOW",
+    "Jordan",
+    "佐敦",
+    "26E Jordan Road",
+    "佐敦道26E號",
+    "000000",
+    22.305202,
+    114.16977
+  ],
+  [
+    "KOW",
+    "Jordan",
+    "佐敦",
+    "26F Jordan Road",
+    "佐敦道26F號",
+    "000000",
+    22.305248,
+    114.169559
+  ],
+  [
+    "KOW",
+    "Jordan",
+    "佐敦",
+    "579 Canton Road",
+    "廣東道579號",
+    "000000",
+    22.307484,
+    114.168294
+  ],
+  [
+    "KOW",
+    "Jordan",
+    "佐敦",
+    "546 Canton Road",
+    "廣東道546號",
+    "000000",
+    22.306891,
+    114.168341
+  ],
+  [
+    "KOW",
+    "Jordan",
+    "佐敦",
+    "548 Canton Road",
+    "廣東道548號",
+    "000000",
+    22.306939,
+    114.168353
+  ],
+  [
+    "KOW",
+    "Jordan",
+    "佐敦",
+    "181 Shanghai Street",
+    "上海街181號",
+    "000000",
+    22.307701,
+    114.169724
+  ],
+  [
+    "KOW",
+    "Jordan",
+    "佐敦",
+    "87 Parkes Street",
+    "白加士街87號",
+    "000000",
+    22.305807,
+    114.170618
+  ],
+  [
+    "KOW",
+    "Jordan",
+    "佐敦",
+    "61 Shanghai Street",
+    "上海街61號",
+    "000000",
+    22.304624,
+    114.169021
+  ],
+  [
+    "KOW",
+    "Yau Ma Tei",
+    "油麻地",
+    "150 Reclamation Street",
+    "新填地街150號",
+    "000000",
+    22.310364,
+    114.169533
+  ],
+  [
+    "KOW",
+    "Yau Ma Tei",
+    "油麻地",
+    "3 Public Square Street",
+    "眾坊街3號",
+    "000000",
+    22.310848,
+    114.168916
+  ],
+  [
+    "KOW",
+    "Yau Ma Tei",
+    "油麻地",
+    "514 Nathan Road",
+    "彌敦道514號",
+    "000000",
+    22.312165,
+    114.170993
+  ],
+  [
+    "KOW",
+    "Yau Ma Tei",
+    "油麻地",
+    "1 Kwong Wa Street",
+    "廣華街1號",
+    "000000",
+    22.315882,
+    114.172652
+  ],
+  [
+    "KOW",
+    "Yau Ma Tei",
+    "油麻地",
+    "141 Reclamation Street",
+    "新填地街141號",
+    "000000",
+    22.310082,
+    114.169371
+  ],
+  [
+    "KOW",
+    "Yau Ma Tei",
+    "油麻地",
+    "72 Portland Street",
+    "砵蘭街72號",
+    "000000",
+    22.313997,
+    114.169893
+  ],
+  [
+    "KOW",
+    "Yau Ma Tei",
+    "油麻地",
+    "99 Portland Street",
+    "砵蘭街99號",
+    "000000",
+    22.314569,
+    114.16957
+  ],
+  [
+    "KOW",
+    "Yau Ma Tei",
+    "油麻地",
+    "110 Portland Street",
+    "砵蘭街110號",
+    "000000",
+    22.314926,
+    114.169703
+  ],
+  [
+    "KOW",
+    "Yau Ma Tei",
+    "油麻地",
+    "143-151 Reclamation Street",
+    "新填地街143-151號",
+    "000000",
+    22.310239,
+    114.169349
+  ],
+  [
+    "KOW",
+    "Yau Ma Tei",
+    "油麻地",
+    "15 Temple Street",
+    "廟街15號",
+    "000000",
+    22.311435,
+    114.170097
+  ],
+  [
+    "KOW",
+    "Yau Ma Tei",
+    "油麻地",
+    "26-30 Waterloo Road",
+    "窩打老道26-30號",
+    "000000",
+    22.312754,
+    114.170195
+  ],
+  [
+    "KOW",
+    "Yau Ma Tei",
+    "油麻地",
+    "25 Waterloo Road",
+    "窩打老道25號",
+    "000000",
+    22.314991,
+    114.172238
+  ],
+  [
+    "KOW",
+    "Mong Kok",
+    "旺角",
+    "67B Waterloo Road",
+    "窩打老道67B號",
+    "000000",
+    22.31804,
+    114.17487
+  ],
+  [
+    "KOW",
+    "Mong Kok",
+    "旺角",
+    "3 Kwong Wa Street",
+    "廣華街3號",
+    "000000",
+    22.316322,
+    114.172993
+  ],
+  [
+    "KOW",
+    "Mong Kok",
+    "旺角",
+    "224C Fa Yuen Street",
+    "花園街224C號",
+    "000000",
+    22.324875,
+    114.170099
+  ],
+  [
+    "KOW",
+    "Mong Kok",
+    "旺角",
+    "209A-209B Tung Choi Street",
+    "通菜街209A-209B號",
+    "000000",
+    22.325491,
+    114.169201
+  ],
+  [
+    "KOW",
+    "Mong Kok",
+    "旺角",
+    "37 Bute Street",
+    "弼街37號",
+    "000000",
+    22.322051,
+    114.168359
+  ],
+  [
+    "KOW",
+    "Mong Kok",
+    "旺角",
+    "27 Soy Street",
+    "豉油街27號",
+    "000000",
+    22.31689,
+    114.17123
+  ],
+  [
+    "KOW",
+    "Mong Kok",
+    "旺角",
+    "165 Sai Yee Street",
+    "洗衣街165號",
+    "000000",
+    22.322734,
+    114.170892
+  ],
+  [
+    "KOW",
+    "Mong Kok",
+    "旺角",
+    "22 Nullah Road",
+    "水渠道22號",
+    "000000",
+    22.323439,
+    114.169494
+  ],
+  [
+    "KOW",
+    "Mong Kok",
+    "旺角",
+    "90 Hak Po Street",
+    "黑布街90號",
+    "000000",
+    22.31923,
+    114.17247
+  ],
+  [
+    "KOW",
+    "Mong Kok",
+    "旺角",
+    "135 Lai Chi Kok Road",
+    "荔枝角道135號",
+    "000000",
+    22.325417,
+    114.164329
+  ],
+  [
+    "KOW",
+    "Mong Kok",
+    "旺角",
+    "182 Prince Edward Road West",
+    "太子道西182號",
+    "000000",
+    22.32477,
+    114.171879
+  ],
+  [
+    "KOW",
+    "Mong Kok",
+    "旺角",
+    "60 Lai Chi Kok Road",
+    "荔枝角道60號",
+    "000000",
+    22.324049,
+    114.166635
+  ],
+  [
+    "KOW",
+    "Mong Kok",
+    "旺角",
+    "164 Prince Edward Road West",
+    "太子道西164號",
+    "000000",
+    22.324627,
+    114.171078
+  ],
+  [
+    "KOW",
+    "Mong Kok",
+    "旺角",
+    "180 Prince Edward Road West",
+    "太子道西180號",
+    "000000",
+    22.324759,
+    114.171819
+  ],
+  [
+    "KOW",
+    "Mong Kok",
+    "旺角",
+    "135 Sai Yee Street",
+    "洗衣街135號",
+    "000000",
+    22.320829,
+    114.171274
+  ],
+  [
+    "KOW",
+    "Mong Kok",
+    "旺角",
+    "187 Sai Yee Street",
+    "洗衣街187號",
+    "000000",
+    22.323502,
+    114.170738
+  ],
+  [
+    "KOW",
+    "Mong Kok",
+    "旺角",
+    "127-133 Lai Chi Kok Road",
+    "荔枝角道127-133號",
+    "000000",
+    22.325364,
+    114.164414
+  ],
+  [
+    "KOW",
+    "Mong Kok",
+    "旺角",
+    "33 Yu Chau Street",
+    "汝州街33號",
+    "000000",
+    22.325805,
+    114.166591
+  ],
+  [
+    "KOW",
+    "Mong Kok",
+    "旺角",
+    "43 Yu Chau Street",
+    "汝州街43號",
+    "000000",
+    22.325928,
+    114.166424
+  ],
+  [
+    "KOW",
+    "Mong Kok",
+    "旺角",
+    "37-47 Ki Lung Street",
+    "基隆街37-47號",
+    "000000",
+    22.324957,
+    114.166802
+  ],
+  [
+    "KOW",
+    "Sham Shui Po",
+    "深水埗",
+    "160 Un Chau Street",
+    "元州街160號",
+    "000000",
+    22.334557,
+    114.160552
+  ],
+  [
+    "KOW",
+    "Sham Shui Po",
+    "深水埗",
+    "155-163 Un Chau Street",
+    "元州街155-163號",
+    "000000",
+    22.334226,
+    114.160613
+  ],
+  [
+    "KOW",
+    "Sham Shui Po",
+    "深水埗",
+    "183-191 Castle Peak Road",
+    "青山道183-191號",
+    "000000",
+    22.335724,
+    114.159655
+  ],
+  [
+    "KOW",
+    "Sham Shui Po",
+    "深水埗",
+    "212 Castle Peak Road",
+    "青山道212號",
+    "000000",
+    22.336787,
+    114.158643
+  ],
+  [
+    "KOW",
+    "Sham Shui Po",
+    "深水埗",
+    "116 Pei Ho Street",
+    "北河街116號",
+    "000000",
+    22.330899,
+    114.163353
+  ],
+  [
+    "KOW",
+    "Sham Shui Po",
+    "深水埗",
+    "62 Fuk Wing Street",
+    "福榮街62號",
+    "000000",
+    22.331613,
+    114.163395
+  ],
+  [
+    "KOW",
+    "Sham Shui Po",
+    "深水埗",
+    "9 Fuk Wing Street",
+    "福榮街9號",
+    "000000",
+    22.32903,
+    114.16634
+  ],
+  [
+    "KOW",
+    "Sham Shui Po",
+    "深水埗",
+    "68 Un Chau Street",
+    "元州街68號",
+    "000000",
+    22.332938,
+    114.162635
+  ],
+  [
+    "KOW",
+    "Sham Shui Po",
+    "深水埗",
+    "139 Nam Cheong Street",
+    "南昌街139號",
+    "000000",
+    22.329502,
+    114.163291
+  ],
+  [
+    "KOW",
+    "Sham Shui Po",
+    "深水埗",
+    "19G Boundary Street",
+    "界限街19G號",
+    "000000",
+    22.326468,
+    114.165208
+  ],
+  [
+    "KOW",
+    "Sham Shui Po",
+    "深水埗",
+    "60 Fuk Wing Street",
+    "福榮街60號",
+    "000000",
+    22.331333,
+    114.163734
+  ],
+  [
+    "KOW",
+    "Sham Shui Po",
+    "深水埗",
+    "165-167 Pei Ho Street",
+    "北河街165-167號",
+    "000000",
+    22.331569,
+    114.163441
+  ],
+  [
+    "KOW",
+    "Sham Shui Po",
+    "深水埗",
+    "116C Pei Ho Street",
+    "北河街116C號",
+    "000000",
+    22.33106,
+    114.163481
+  ],
+  [
+    "KOW",
+    "Sham Shui Po",
+    "深水埗",
+    "25E Boundary Street",
+    "界限街25E號",
+    "000000",
+    22.32658,
+    114.166742
+  ],
+  [
+    "KOW",
+    "Hung Hom",
+    "紅磡",
+    "388 Chatham Road North",
+    "漆咸道北388號",
+    "000000",
+    22.31106,
+    114.186716
+  ],
+  [
+    "KOW",
+    "Hung Hom",
+    "紅磡",
+    "9 Shung King Street",
+    "船景街9號",
+    "000000",
+    22.305074,
+    114.188897
+  ],
+  [
+    "KOW",
+    "Hung Hom",
+    "紅磡",
+    "8 Oi King Street",
+    "愛景街8號",
+    "000000",
+    22.303802,
+    114.186499
+  ],
+  [
+    "KOW",
+    "Hung Hom",
+    "紅磡",
+    "103 Wuhu Street",
+    "蕪湖街103號",
+    "000000",
+    22.307321,
+    114.185671
+  ],
+  [
+    "KOW",
+    "Hung Hom",
+    "紅磡",
+    "8 Cheong Wan Road",
+    "暢運道8號",
+    "000000",
+    22.302532,
+    114.181555
+  ],
+  [
+    "KOW",
+    "Hung Hom",
+    "紅磡",
+    "23-35H Ma Tau Wai Road",
+    "馬頭圍道23-35H號",
+    "000000",
+    22.30921,
+    114.188207
+  ],
+  [
+    "KOW",
+    "Hung Hom",
+    "紅磡",
+    "22 Station Lane",
+    "差館里22號",
+    "000000",
+    22.308176,
+    114.18556
+  ],
+  [
+    "KOW",
+    "Hung Hom",
+    "紅磡",
+    "6 Metropolis Drive",
+    "都會道6號",
+    "000000",
+    22.302316,
+    114.183308
+  ],
+  [
+    "KOW",
+    "Hung Hom",
+    "紅磡",
+    "8 Hung Lok Road",
+    "紅樂道8號",
+    "000000",
+    22.303451,
+    114.184796
+  ],
+  [
+    "KOW",
+    "Hung Hom",
+    "紅磡",
+    "2 Tak Ting Street",
+    "德定街2號",
+    "000000",
+    22.304311,
+    114.191311
+  ],
+  [
+    "KOW",
+    "Hung Hom",
+    "紅磡",
+    "4 Tak Ting Street",
+    "德定街4號",
+    "000000",
+    22.304635,
+    114.191553
+  ],
+  [
+    "KOW",
+    "Hung Hom",
+    "紅磡",
+    "7 Tak On Street",
+    "德安街7號",
+    "000000",
+    22.30493,
+    114.190734
+  ],
+  [
+    "KOW",
+    "Kwun Tong",
+    "觀塘",
+    "30 Hung To Road",
+    "鴻圖道30號",
+    "000000",
+    22.312572,
+    114.220094
+  ],
+  [
+    "KOW",
+    "Kwun Tong",
+    "觀塘",
+    "11 Yee On Street",
+    "宜安街11號",
+    "000000",
+    22.315533,
+    114.222209
+  ],
+  [
+    "KOW",
+    "Kwun Tong",
+    "觀塘",
+    "357-375 Ngau Tau Kok Road",
+    "牛頭角道357-375號",
+    "000000",
+    22.314645,
+    114.223151
+  ],
+  [
+    "KOW",
+    "Kwun Tong",
+    "觀塘",
+    "72-80 Hoi Yuen Road",
+    "開源道72-80號",
+    "000000",
+    22.311491,
+    114.226465
+  ],
+  [
+    "KOW",
+    "Kwun Tong",
+    "觀塘",
+    "56 Tsun Yip Street",
+    "駿業街56號",
+    "000000",
+    22.311059,
+    114.222806
+  ],
+  [
+    "KOW",
+    "Kwun Tong",
+    "觀塘",
+    "22 Hung To Road",
+    "鴻圖道22號",
+    "000000",
+    22.313275,
+    114.219106
+  ],
+  [
+    "KOW",
+    "Kwun Tong",
+    "觀塘",
+    "59 King Yip Street",
+    "敬業街59號",
+    "000000",
+    22.308891,
+    114.22621
+  ],
+  [
+    "KOW",
+    "Kwun Tong",
+    "觀塘",
+    "88 Cha Kwo Ling Road",
+    "茶果嶺道88號",
+    "000000",
+    22.306803,
+    114.228037
+  ],
+  [
+    "KOW",
+    "Kwun Tong",
+    "觀塘",
+    "165 Hoi Bun Road",
+    "海濱道165號",
+    "000000",
+    22.310833,
+    114.219516
+  ],
+  [
+    "KOW",
+    "Kwun Tong",
+    "觀塘",
+    "50 Hung To Road",
+    "鴻圖道50號",
+    "000000",
+    22.310412,
+    114.222022
+  ],
+  [
+    "KOW",
+    "Kwun Tong",
+    "觀塘",
+    "3 Tsui Ping Road",
+    "翠屏道3號",
+    "000000",
+    22.311715,
+    114.228946
+  ],
+  [
+    "KOW",
+    "Kwun Tong",
+    "觀塘",
+    "90 Kung Lok Road",
+    "功樂道90號",
+    "000000",
+    22.318064,
+    114.222206
+  ],
+  [
+    "KOW",
+    "Kwun Tong",
+    "觀塘",
+    "94-96 How Ming Street",
+    "巧明街94-96號",
+    "000000",
+    22.312853,
+    114.220376
+  ],
+  [
+    "KOW",
+    "Kwun Tong",
+    "觀塘",
+    "392 Kwun Tong Road",
+    "觀塘道392號",
+    "000000",
+    22.313393,
+    114.222067
+  ],
+  [
+    "KOW",
+    "Kwun Tong",
+    "觀塘",
+    "109 How Ming Street",
+    "巧明街109號",
+    "000000",
+    22.312013,
+    114.224368
+  ],
+  [
+    "KOW",
+    "Kwun Tong",
+    "觀塘",
+    "2 Horse Shoe Lane",
+    "馬蹄徑2號",
+    "000000",
+    22.31455,
+    114.221535
+  ],
+  [
+    "KOW",
+    "Kowloon Bay",
+    "九龍灣",
+    "39 Wang Kwong Road",
+    "宏光道39號",
+    "000000",
+    22.32608,
+    114.205268
+  ],
+  [
+    "KOW",
+    "Kowloon Bay",
+    "九龍灣",
+    "11 Kai Lok Street",
+    "啓樂街11號",
+    "000000",
+    22.327515,
+    114.211631
+  ],
+  [
+    "KOW",
+    "Kowloon Bay",
+    "九龍灣",
+    "23 Kai Yip Road",
+    "啓業道23號",
+    "000000",
+    22.327837,
+    114.21193
+  ],
+  [
+    "NT",
+    "Sha Tin",
+    "沙田",
+    "13 Yuen Chau Kok Road",
+    "圓洲角路13號",
+    "000000",
+    22.380822,
+    114.199353
+  ],
+  [
+    "NT",
+    "Sha Tin",
+    "沙田",
+    "1 Yuen Chau Kok Road",
+    "圓洲角路1號",
+    "000000",
+    22.381868,
+    114.197003
+  ],
+  [
+    "NT",
+    "Sha Tin",
+    "沙田",
+    "2 Tak Wing Street",
+    "得榮街2號",
+    "000000",
+    22.388,
+    114.202205
+  ],
+  [
+    "NT",
+    "Sha Tin",
+    "沙田",
+    "1 Pai Tau Street",
+    "排頭街1號",
+    "000000",
+    22.384898,
+    114.188554
+  ],
+  [
+    "NT",
+    "Sha Tin",
+    "沙田",
+    "1 Sheung Wo Che Road",
+    "上禾輋路1號",
+    "000000",
+    22.385685,
+    114.186933
+  ],
+  [
+    "NT",
+    "Sha Tin",
+    "沙田",
+    "19-21 Man Lai Road",
+    "文禮路19-21號",
+    "000000",
+    22.376269,
+    114.183821
+  ],
+  [
+    "NT",
+    "Sha Tin",
+    "沙田",
+    "3-9 Sha Tin Centre Street",
+    "沙田正街3-9號",
+    "000000",
+    22.379611,
+    114.186855
+  ],
+  [
+    "NT",
+    "Sha Tin",
+    "沙田",
+    "1-15 Wang Pok Street",
+    "橫壆街1-15號",
+    "000000",
+    22.383143,
+    114.19068
+  ],
+  [
+    "NT",
+    "Sha Tin",
+    "沙田",
+    "34-36 Tai Chung Kiu Road",
+    "大涌橋路34-36號",
+    "000000",
+    22.382322,
+    114.196481
+  ],
+  [
+    "NT",
+    "Sha Tin",
+    "沙田",
+    "2-16 Wang Pok Street",
+    "橫壆街2-16號",
+    "000000",
+    22.382541,
+    114.190174
+  ],
+  [
+    "NT",
+    "Sha Tin",
+    "沙田",
+    "21-27 Sha Tin Centre Street",
+    "沙田正街21-27號",
+    "000000",
+    22.38327,
+    114.189157
+  ],
+  [
+    "NT",
+    "Sha Tin",
+    "沙田",
+    "8 Yuen Chau Kok Road",
+    "圓洲角路8號",
+    "000000",
+    22.381386,
+    114.197797
+  ],
+  [
+    "NT",
+    "Sha Tin",
+    "沙田",
+    "17 Kong Pui Street",
+    "崗背街17號",
+    "000000",
+    22.380433,
+    114.19873
+  ],
+  [
+    "NT",
+    "Sha Tin",
+    "沙田",
+    "9 Jat Min Chuen Street",
+    "乙明邨街9號",
+    "000000",
+    22.376732,
+    114.19172
+  ],
+  [
+    "NT",
+    "Sha Tin",
+    "沙田",
+    "138 Sha Tin Rural Committee Road",
+    "沙田鄉事會路138號",
+    "000000",
+    22.385554,
+    114.187848
+  ],
+  [
+    "NT",
+    "Sha Tin",
+    "沙田",
+    "2 Jat Min Chuen Street",
+    "乙明邨街2號",
+    "000000",
+    22.375591,
+    114.191009
+  ],
+  [
+    "NT",
+    "Sha Tin",
+    "沙田",
+    "4 Jat Min Chuen Street",
+    "乙明邨街4號",
+    "000000",
+    22.375811,
+    114.191802
+  ],
+  [
+    "NT",
+    "Sha Tin",
+    "沙田",
+    "6C Sha Kok Street",
+    "沙角街6C號",
+    "000000",
+    22.374925,
+    114.194972
+  ],
+  [
+    "NT",
+    "Sha Tin",
+    "沙田",
+    "6B Sha Kok Street",
+    "沙角街6B號",
+    "000000",
+    22.374945,
+    114.194514
+  ],
+  [
+    "NT",
+    "Sha Tin",
+    "沙田",
+    "2 Man Lai Road",
+    "文禮路2號",
+    "000000",
+    22.377419,
+    114.184102
+  ],
+  [
+    "NT",
+    "Tsuen Wan",
+    "荃灣",
+    "139 Sai Lau Kok Road",
+    "西樓角路139號",
+    "000000",
+    22.372625,
+    114.119768
+  ],
+  [
+    "NT",
+    "Tsuen Wan",
+    "荃灣",
+    "189 Castle Peak Road",
+    "青山道189號",
+    "000000",
+    22.372576,
+    114.117694
+  ],
+  [
+    "NT",
+    "Tsuen Wan",
+    "荃灣",
+    "71 Ho Pui Street",
+    "河背街71號",
+    "000000",
+    22.368372,
+    114.116295
+  ],
+  [
+    "NT",
+    "Tsuen Wan",
+    "荃灣",
+    "45 Tai Ho Road",
+    "大河道45號",
+    "000000",
+    22.372009,
+    114.1163
+  ],
+  [
+    "NT",
+    "Tsuen Wan",
+    "荃灣",
+    "80-84 Hau Tei Square",
+    "鱟地坊80-84號",
+    "000000",
+    22.371032,
+    114.115233
+  ],
+  [
+    "NT",
+    "Tsuen Wan",
+    "荃灣",
+    "5-17 Tai Ha Street",
+    "大廈街5-17號",
+    "000000",
+    22.368579,
+    114.12297
+  ],
+  [
+    "NT",
+    "Tsuen Wan",
+    "荃灣",
+    "42 Heung Wo Street",
+    "享和街42號",
+    "000000",
+    22.371789,
+    114.111329
+  ],
+  [
+    "NT",
+    "Tsuen Wan",
+    "荃灣",
+    "25 Chung On Street",
+    "眾安街25號",
+    "000000",
+    22.371353,
+    114.117162
+  ],
+  [
+    "NT",
+    "Tsuen Wan",
+    "荃灣",
+    "22-66 Wai Tsuen Road",
+    "蕙荃路22-66號",
+    "000000",
+    22.374126,
+    114.119257
+  ],
+  [
+    "NT",
+    "Tsuen Wan",
+    "荃灣",
+    "118 Chuen Lung Street",
+    "川龍街118號",
+    "000000",
+    22.369187,
+    114.114895
+  ],
+  [
+    "NT",
+    "Tsuen Wan",
+    "荃灣",
+    "8 Yeung Uk Road",
+    "楊屋道8號",
+    "000000",
+    22.368488,
+    114.113493
+  ],
+  [
+    "NT",
+    "Tsuen Wan",
+    "荃灣",
+    "45 Yeung Uk Road",
+    "楊屋道45號",
+    "000000",
+    22.369004,
+    114.114525
+  ],
+  [
+    "NT",
+    "Tsuen Wan",
+    "荃灣",
+    "6 Miu Kong Street",
+    "廟崗街6號",
+    "000000",
+    22.372357,
+    114.122509
+  ],
+  [
+    "NT",
+    "Tsuen Wan",
+    "荃灣",
+    "2-10 On Yin Street",
+    "安賢街2-10號",
+    "000000",
+    22.37817,
+    114.106407
+  ],
+  [
+    "NT",
+    "Tsuen Wan",
+    "荃灣",
+    "12-20 On Yin Street",
+    "安賢街12-20號",
+    "000000",
+    22.378023,
+    114.105696
+  ],
+  [
+    "NT",
+    "Tsuen Wan",
+    "荃灣",
+    "7 On Yin Street",
+    "安賢街7號",
+    "000000",
+    22.377657,
+    114.10644
+  ],
+  [
+    "NT",
+    "Tsuen Wan",
+    "荃灣",
+    "18 Yeung Uk Road",
+    "楊屋道18號",
+    "000000",
+    22.367998,
+    114.114606
+  ],
+  [
+    "NT",
+    "Tsuen Wan",
+    "荃灣",
+    "2 Tai Pa Street",
+    "大壩街2號",
+    "000000",
+    22.371351,
+    114.110299
+  ],
+  [
+    "NT",
+    "Tsuen Wan",
+    "荃灣",
+    "31 Lo Tak Court",
+    "路德圍31號",
+    "000000",
+    22.372983,
+    114.114745
+  ],
+  [
+    "NT",
+    "Kwai Chung",
+    "葵涌",
+    "81 Wo Tong Tsui Street",
+    "禾塘咀街81號",
+    "000000",
+    22.368225,
+    114.132396
+  ],
+  [
+    "NT",
+    "Kwai Chung",
+    "葵涌",
+    "39 Kwong Fai Circuit",
+    "光輝圍39號",
+    "000000",
+    22.368478,
+    114.132736
+  ],
+  [
+    "NT",
+    "Kwai Chung",
+    "葵涌",
+    "27 Kwong Fai Circuit",
+    "光輝圍27號",
+    "000000",
+    22.368076,
+    114.132711
+  ],
+  [
+    "NT",
+    "Kwai Chung",
+    "葵涌",
+    "33 Kwong Fai Circuit",
+    "光輝圍33號",
+    "000000",
+    22.36825,
+    114.132775
+  ],
+  [
+    "NT",
+    "Kwai Chung",
+    "葵涌",
+    "79 Wo Tong Tsui Street",
+    "禾塘咀街79號",
+    "000000",
+    22.368264,
+    114.132409
+  ],
+  [
+    "NT",
+    "Kwai Chung",
+    "葵涌",
+    "83 Wo Tong Tsui Street",
+    "禾塘咀街83號",
+    "000000",
+    22.368167,
+    114.132373
+  ],
+  [
+    "NT",
+    "Kwai Chung",
+    "葵涌",
+    "100 Kwai Cheong Road",
+    "葵昌路100號",
+    "000000",
+    22.360897,
+    114.132449
+  ],
+  [
+    "NT",
+    "Kwai Chung",
+    "葵涌",
+    "8-10 Kwai Sau Road",
+    "葵秀路8-10號",
+    "000000",
+    22.366171,
+    114.134642
+  ],
+  [
+    "NT",
+    "Kwai Chung",
+    "葵涌",
+    "223 Hing Fong Road",
+    "興芳路223號",
+    "000000",
+    22.357477,
+    114.12672
+  ],
+  [
+    "NT",
+    "Kwai Chung",
+    "葵涌",
+    "166-174 Hing Fong Road",
+    "興芳路166-174號",
+    "000000",
+    22.363049,
+    114.131606
+  ],
+  [
+    "NT",
+    "Kwai Chung",
+    "葵涌",
+    "7-11 Kwai Foo Road",
+    "葵富路7-11號",
+    "000000",
+    22.358088,
+    114.127613
+  ],
+  [
+    "NT",
+    "Kwai Chung",
+    "葵涌",
+    "6 Lei Pui Street",
+    "梨貝街6號",
+    "000000",
+    22.363885,
+    114.139563
+  ],
+  [
+    "NT",
+    "Kwai Chung",
+    "葵涌",
+    "18 Lei Pui Street",
+    "梨貝街18號",
+    "000000",
+    22.362269,
+    114.137782
+  ],
+  [
+    "NT",
+    "Kwai Chung",
+    "葵涌",
+    "9 Shek Pai Street",
+    "石排街9號",
+    "000000",
+    22.364348,
+    114.137578
+  ],
+  [
+    "NT",
+    "Tuen Mun",
+    "屯門",
+    "6 Kin Tai Street",
+    "建泰街6號",
+    "000000",
+    22.396107,
+    113.970158
+  ],
+  [
+    "NT",
+    "Tuen Mun",
+    "屯門",
+    "3 Tuen Hi Road",
+    "屯喜路3號",
+    "000000",
+    22.391979,
+    113.976511
+  ],
+  [
+    "NT",
+    "Tuen Mun",
+    "屯門",
+    "3 Tsun Wen Road",
+    "震寰路3號",
+    "000000",
+    22.395675,
+    113.971451
+  ],
+  [
+    "NT",
+    "Tuen Mun",
+    "屯門",
+    "1 Tuen Hi Road",
+    "屯喜路1號",
+    "000000",
+    22.390357,
+    113.97637
+  ],
+  [
+    "NT",
+    "Tuen Mun",
+    "屯門",
+    "4-26 Tuen Mun Heung Sze Wui Road",
+    "屯門鄉事會路4-26號",
+    "000000",
+    22.395191,
+    113.974604
+  ],
+  [
+    "NT",
+    "Tuen Mun",
+    "屯門",
+    "2 Wong Yin Street",
+    "旺賢街2號",
+    "000000",
+    22.40215,
+    113.966929
+  ],
+  [
+    "NT",
+    "Tuen Mun",
+    "屯門",
+    "3 Leung Choi Lane",
+    "良才里3號",
+    "000000",
+    22.403385,
+    113.968733
+  ],
+  [
+    "NT",
+    "Tuen Mun",
+    "屯門",
+    "1 Leung Choi Lane",
+    "良才里1號",
+    "000000",
+    22.403591,
+    113.969309
+  ],
+  [
+    "NT",
+    "Tuen Mun",
+    "屯門",
+    "6A Ho Hing Circuit",
+    "河興街6A號",
+    "000000",
+    22.39883,
+    113.971245
+  ],
+  [
+    "NT",
+    "Tuen Mun",
+    "屯門",
+    "9 Tsun Wen Road",
+    "震寰路9號",
+    "000000",
+    22.398908,
+    113.97296
+  ],
+  [
+    "NT",
+    "Tuen Mun",
+    "屯門",
+    "7 Shek Pai Tau Road",
+    "石排頭路7號",
+    "000000",
+    22.400553,
+    113.969249
+  ],
+  [
+    "NT",
+    "Tuen Mun",
+    "屯門",
+    "5 Shek Pai Tau Road",
+    "石排頭路5號",
+    "000000",
+    22.400575,
+    113.968368
+  ],
+  [
+    "NT",
+    "Tuen Mun",
+    "屯門",
+    "10 Tsing Yeung Circuit",
+    "青楊街10號",
+    "000000",
+    22.399219,
+    113.969074
+  ],
+  [
+    "NT",
+    "Tuen Mun",
+    "屯門",
+    "12 Tsing Yeung Circuit",
+    "青楊街12號",
+    "000000",
+    22.399814,
+    113.969124
+  ],
+  [
+    "NT",
+    "Tuen Mun",
+    "屯門",
+    "8 Oi Ming Lane",
+    "愛明里8號",
+    "000000",
+    22.389562,
+    113.974656
+  ],
+  [
+    "NT",
+    "Tuen Mun",
+    "屯門",
+    "12 Oi Yung Street",
+    "愛勇街12號",
+    "000000",
+    22.388223,
+    113.974555
+  ],
+  [
+    "NT",
+    "Yuen Long",
+    "元朗",
+    "16 Hi Yip Street",
+    "喜業街16號",
+    "000000",
+    22.448749,
+    114.028398
+  ],
+  [
+    "NT",
+    "Yuen Long",
+    "元朗",
+    "52 Ma Tin Road",
+    "馬田路52號",
+    "000000",
+    22.441064,
+    114.023894
+  ],
+  [
+    "NT",
+    "Yuen Long",
+    "元朗",
+    "23-27 Tai Tong Road",
+    "大棠路23-27號",
+    "000000",
+    22.44324,
+    114.029787
+  ],
+  [
+    "NT",
+    "Yuen Long",
+    "元朗",
+    "7 Ma Wang Road",
+    "媽橫路7號",
+    "000000",
+    22.44744,
+    114.022372
+  ],
+  [
+    "NT",
+    "Yuen Long",
+    "元朗",
+    "16 Yuen Long Tung Tai Street",
+    "元朗東堤街16號",
+    "000000",
+    22.446633,
+    114.030163
+  ],
+  [
+    "NT",
+    "Yuen Long",
+    "元朗",
+    "109-111 Yuen Long On Lok Road",
+    "元朗安樂路109-111號",
+    "000000",
+    22.447069,
+    114.029841
+  ],
+  [
+    "NT",
+    "Yuen Long",
+    "元朗",
+    "17-53 Hop Yick Road",
+    "合益路17-53號",
+    "000000",
+    22.44173,
+    114.031322
+  ],
+  [
+    "NT",
+    "Yuen Long",
+    "元朗",
+    "31 Kau Yuk Road",
+    "教育路31號",
+    "000000",
+    22.442925,
+    114.026274
+  ],
+  [
+    "NT",
+    "Yuen Long",
+    "元朗",
+    "38 Yuen Long On Ning Road",
+    "元朗安寧路38號",
+    "000000",
+    22.446321,
+    114.027726
+  ],
+  [
+    "NT",
+    "Yuen Long",
+    "元朗",
+    "87-99 Kau Yuk Road",
+    "教育路87-99號",
+    "000000",
+    22.442933,
+    114.024087
+  ],
+  [
+    "NT",
+    "Yuen Long",
+    "元朗",
+    "26 Sai Ching Street",
+    "西菁街26號",
+    "000000",
+    22.441088,
+    114.027112
+  ],
+  [
+    "NT",
+    "Yuen Long",
+    "元朗",
+    "68 Kin Tak Street",
+    "建德街68號",
+    "000000",
+    22.441116,
+    114.031841
+  ],
+  [
+    "NT",
+    "Yuen Long",
+    "元朗",
+    "1 Kau Yuk Road",
+    "教育路1號",
+    "000000",
+    22.442632,
+    114.028528
+  ],
+  [
+    "NT",
+    "Yuen Long",
+    "元朗",
+    "19 Hop Choi Street",
+    "合財街19號",
+    "000000",
+    22.443282,
+    114.030267
+  ],
+  [
+    "NT",
+    "Yuen Long",
+    "元朗",
+    "8 Yuen Long Tai Yuk Road",
+    "元朗體育路8號",
+    "000000",
+    22.442175,
+    114.021965
+  ],
+  [
+    "NT",
+    "Tai Po",
+    "大埔",
+    "11 Wan Tau Kok Lane",
+    "運頭角里11號",
+    "000000",
+    22.446593,
+    114.169497
+  ],
+  [
+    "NT",
+    "Tai Po",
+    "大埔",
+    "1 Yan Hing Street",
+    "仁興街1號",
+    "000000",
+    22.448179,
+    114.164201
+  ],
+  [
+    "NT",
+    "Tai Po",
+    "大埔",
+    "42-46 Yan Hing Street",
+    "仁興街42-46號",
+    "000000",
+    22.449084,
+    114.164285
+  ],
+  [
+    "NT",
+    "Tai Po",
+    "大埔",
+    "28 Plover Cove Road",
+    "寶湖道28號",
+    "000000",
+    22.449098,
+    114.175174
+  ],
+  [
+    "NT",
+    "Tai Po",
+    "大埔",
+    "3 Chui Yi Street",
+    "翠怡街3號",
+    "000000",
+    22.452965,
+    114.162574
+  ],
+  [
+    "NT",
+    "Tai Po",
+    "大埔",
+    "15 Wan Tau Kok Lane",
+    "運頭角里15號",
+    "000000",
+    22.445758,
+    114.170649
+  ],
+  [
+    "NT",
+    "Tai Po",
+    "大埔",
+    "51-59 Kwong Fuk Road",
+    "廣福道51-59號",
+    "000000",
+    22.448973,
+    114.166608
+  ],
+  [
+    "NT",
+    "Tai Po",
+    "大埔",
+    "10 On Cheung Road",
+    "安祥路10號",
+    "000000",
+    22.451676,
+    114.166833
+  ],
+  [
+    "NT",
+    "Tai Po",
+    "大埔",
+    "39 Ting Kok Road",
+    "汀角路39號",
+    "000000",
+    22.454344,
+    114.165707
+  ],
+  [
+    "NT",
+    "Tai Po",
+    "大埔",
+    "2 Heung Sze Wui Street",
+    "鄉事會街2號",
+    "000000",
+    22.446551,
+    114.165903
+  ],
+  [
+    "NT",
+    "Tai Po",
+    "大埔",
+    "28 Wan Tau Street",
+    "運頭街28號",
+    "000000",
+    22.447461,
+    114.168681
+  ],
+  [
+    "NT",
+    "Tai Po",
+    "大埔",
+    "26-50 Kwong Fuk Road",
+    "廣福道26-50號",
+    "000000",
+    22.448929,
+    114.165903
+  ],
+  [
+    "NT",
+    "Tsuen Wan",
+    "荃灣",
+    "210 Castle Peak Road - Tsuen Wan",
+    "青山公路—荃灣段210號",
+    "000000",
+    22.373034,
+    114.118445
+  ],
+  [
+    "NT",
+    "Tsuen Wan",
+    "荃灣",
+    "19 Tsuen Hing Path",
+    "荃興徑19號",
+    "000000",
+    22.372551,
+    114.115452
+  ],
+  [
+    "NT",
+    "Yuen Long",
+    "元朗",
+    "328-332 Castle Peak Road - Yuen Long",
+    "青山公路－元朗段328-332號",
+    "000000",
+    22.444837,
+    114.023991
+  ],
+  [
+    "NT",
+    "Yuen Long",
+    "元朗",
+    "63 Castle Peak Road - Yuen Long",
+    "青山公路－元朗段63號",
+    "000000",
+    22.44465,
+    114.030204
+  ]
+];
 
-export const hkGeneratedRegions = hkData.regions;
-export const hkGeneratedAddresses = hkData.addresses;
+export const hkGeneratedAddresses = buildCompactHongKongAddresses(
+  hkGeneratedRegions,
+  hkCompactTuples
+);

@@ -200,7 +200,6 @@ const schema = [
             compact={true}
             introEyebrow={pageCountry.name[locale]}
             introDescription={pageCountry.heroIntro[locale]}
-            introMeta={strings.heroBadges.join(" · ")}
             introHeadingTag="h1"
           />
         </div>
@@ -238,7 +237,7 @@ const schema = [
             <h2>{sectionTitles.taxFreeTools[locale]}</h2>
             <p>{taxFreeHomeCopy.description[locale]}</p>
           </div>
-          <div class="card-grid">
+          <div class="card-grid card-grid--four">
             <article class="link-card">
               <h3>{taxFreeHomeCopy.mainTitle[locale]}</h3>
               <p>{taxFreeHomeCopy.mainDescription[locale]}</p>
@@ -334,7 +333,7 @@ const schema = [
           <p class="eyebrow">{strings.common.relatedPosts}</p>
           <h2>{sectionTitles.related[locale]}</h2>
         </div>
-        <div class="card-grid">
+        <div class:list={{ "card-grid": true, "card-grid--four": relatedPosts.length === 3 }}>
           {relatedPosts.map((post) =>
             post ? (
               <article class="link-card">

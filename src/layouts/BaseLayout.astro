@@ -17,6 +17,7 @@ interface Props {
   alternates?: AlternateLink[];
   schema?: unknown[];
   noindex?: boolean;
+  enableAds?: boolean;
   ogType?: "website" | "article";
   publishedTime?: string;
   modifiedTime?: string;
@@ -32,11 +33,13 @@ const {
   alternates = [],
   schema = [],
   noindex = false,
+  enableAds = true,
   ogType = "website",
   publishedTime,
   modifiedTime
 } = Astro.props;
 
+const shouldLoadAdSense = enableAds && !noindex;
 const htmlLang = localeMeta[locale].htmlLang;
 const titleSuffix = ` | ${ui[locale].metaTitleSuffix}`;
 const fullTitle =
@@ -69,11 +72,13 @@ const siteSchema = includeSiteSchema && Astro.site
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <script
-      async
-      src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3454881912086347"
-      crossorigin="anonymous"
-    ></script>
+    {shouldLoadAdSense ? (
+      <script
+        async
+        src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3454881912086347"
+        crossorigin="anonymous"
+      ></script>
+    ) : null}
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {keywords.length ? <meta name="keywords" content={keywords.join(", ")} /> : null}

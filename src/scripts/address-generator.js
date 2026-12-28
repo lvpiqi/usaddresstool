@@ -49,6 +49,24 @@ function getSharedStateFromUrl(url) {
   };
 }
 
+function buildGoogleMapsUrl(record) {
+  if (!record) {
+    return "";
+  }
+
+  const query =
+    record.fullAddress?.trim() ||
+    (typeof record.latitude === "number" && typeof record.longitude === "number"
+      ? `${record.latitude},${record.longitude}`
+      : "");
+
+  if (!query) {
+    return "";
+  }
+
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+}
+
 async function copyToClipboard(value) {
   if (!value) {
     return false;
@@ -119,7 +137,10 @@ function enhanceGenerator(root) {
   const copyAllButton = root.querySelector("[data-copy-all]");
   const saveButton = root.querySelector("[data-save-button]");
   const shareButton = root.querySelector("[data-share-button]");
+  const mapLink = root.querySelector("[data-map-link]");
   const exportButton = root.querySelector("[data-export-saved]");
+  const exportJsonButton = root.querySelector("[data-export-json]");
+  const resultLangButtons = Array.from(root.querySelectorAll("[data-result-lang]"));
   const statusLine = root.querySelector("[data-status-line]");
   const emptyNote = root.querySelector("[data-empty-note]");
   const copyToast = root.querySelector("[data-copy-toast]");
@@ -190,6 +211,7 @@ function enhanceGenerator(root) {
     .filter(Boolean);
 
   let current = null;
+  let resultLang = "zhHant";
   let saved = [];
   let loading = false;
   let recentEntryIds = [];
@@ -251,6 +273,10 @@ function enhanceGenerator(root) {
   }
 
   function getGenderLabel(gender, record = current) {
+    if (record?.genderLabel) {
+      return record.genderLabel;
+    }
+
     if (record && ["US", "CA", "UK", "IN"].includes(record.countryCode)) {
       return gender === "female" ? "Female" : "Male";
     }
@@ -260,8 +286,39 @@ function enhanceGenerator(root) {
       : labels.genderLabels.male;
   }
 
+  function getResolvedRecord(record = current) {
+    if (!record) {
+      return null;
+    }
+
+    const variant = record.displayVariants?.[resultLang];
+    if (!variant) {
+      return record;
+    }
+
+    return {
+      ...record,
+      lastName: variant.lastName ?? record.lastName,
+      firstName: variant.firstName ?? record.firstName,
+      genderLabel: variant.genderLabel,
+      street: variant.street,
+      city: variant.city,
+      stateFullName: variant.stateFullName,
+      fullAddress: variant.fullAddress
+    };
+  }
+
+  function syncResultLangButtons() {
+    resultLangButtons.forEach((btn) => {
+      if (btn instanceof HTMLButtonElement) {
+        btn.dataset.active = String(btn.dataset.resultLang === resultLang);
+      }
+    });
+  }
+
   function renderRecord(record) {
     current = record;
+    const view = getResolvedRecord(record);
     emptyNote.hidden = Boolean(record);
     emptyNote.textContent = emptyHint;
 
@@ -274,11 +331,11 @@ function enhanceGenerator(root) {
 
     fields.forEach((field) => {
       const rawValue =
-        !record
+        !view
           ? ""
           : field.key === "gender"
-            ? getGenderLabel(record.gender, record)
-            : record[field.key] ?? "";
+            ? getGenderLabel(view.gender, view)
+            : view[field.key] ?? "";
 
       field.value.dataset.rawValue = rawValue;
       field.value.textContent = rawValue || "--";
@@ -288,6 +345,7 @@ function enhanceGenerator(root) {
       );
     });
 
+    syncResultLangButtons();
     syncActionState();
   }
 
@@ -313,13 +371,22 @@ function enhanceGenerator(root) {
     lastShareTrigger = null;
   }
 
+  function formatSavedDisplayName(record) {
+    if (/[\u4e00-\u9fff]/.test(`${record.lastName}${record.firstName}`)) {
+      return `${record.lastName}${record.firstName}`;
+    }
+
+    return `${record.firstName} ${record.lastName}`;
+  }
+
   function buildSharePayload(record) {
+    const view = getResolvedRecord(record);
     const sharePath = buildSharePath({
       countrySlug,
       locale,
       profile,
-      regionCode: record.regionCode || "",
-      seed: record.seed
+      regionCode: view.regionCode || "",
+      seed: view.seed
     });
 
     if (!sharePath) {
@@ -327,7 +394,7 @@ function enhanceGenerator(root) {
     }
 
     const shortUrl = new URL(sharePath, window.location.origin).toString();
-    const personLine = `${record.firstName} ${record.lastName} | ${record.phone} | ${record.fullAddress}`;
+    const personLine = `${formatSavedDisplayName(view)} | ${view.phone} | ${view.fullAddress}`;
     const generatedBy =
       shareUi.generatedPrefix || shareUi.generatedSuffix
         ? `${shareUi.generatedPrefix}${countryHeading}${shareUi.generatedSuffix}`
@@ -384,6 +451,10 @@ function enhanceGenerator(root) {
     savedPanel.hidden = saved.length === 0;
     exportButton.disabled = saved.length === 0;
 
+    if (exportJsonButton instanceof HTMLButtonElement) {
+      exportJsonButton.disabled = saved.length === 0;
+    }
+
     saved.forEach((item) => {
       const article = document.createElement("article");
       article.className = "saved-row";
@@ -393,7 +464,7 @@ function enhanceGenerator(root) {
       const name = document.createElement("div");
       name.className = "saved-cell saved-cell--name";
       name.dataset.label = savedUi.columns.name;
-      name.textContent = `${item.record.firstName} ${item.record.lastName}`;
+      name.textContent = formatSavedDisplayName(item.record);
 
       const gender = document.createElement("div");
       gender.className = "saved-cell";
@@ -565,6 +636,18 @@ function enhanceGenerator(root) {
     saveButton.disabled = !hasCurrent || loading;
     shareButton.disabled = !hasCurrent || loading;
 
+    if (mapLink instanceof HTMLAnchorElement) {
+      const view = getResolvedRecord(current);
+      const mapUrl = hasCurrent && !loading ? buildGoogleMapsUrl(view) : "";
+      mapLink.hidden = !mapUrl;
+
+      if (mapUrl) {
+        mapLink.href = mapUrl;
+      } else {
+        mapLink.removeAttribute("href");
+      }
+    }
+
     fields.forEach((field) => {
       const rawValue = field.value.dataset.rawValue || "";
       field.copyButton.disabled = !rawValue || loading;
@@ -586,18 +669,19 @@ function enhanceGenerator(root) {
   }
 
   function saveCurrent() {
-    if (!current) {
+    const view = getResolvedRecord(current);
+    if (!view) {
       return;
     }
 
     const storage = getBrowserStorage();
     const nextSaved = [
       {
-        id: `${countrySlug}:${profile}:${current.seed}`,
+        id: `${countrySlug}:${profile}:${view.seed}`,
         savedAt: new Date().toISOString(),
-        record: current
+        record: view
       },
-      ...saved.filter((item) => item.record.seed !== current.seed)
+      ...saved.filter((item) => item.record.seed !== view.seed)
     ].slice(0, 20);
 
     saved = nextSaved;
@@ -649,7 +733,7 @@ function enhanceGenerator(root) {
         labels.savedAt
       ],
       ...saved.map((item) => [
-        `${item.record.firstName} ${item.record.lastName}`,
+        formatSavedDisplayName(item.record),
         getGenderLabel(item.record.gender, item.record),
         item.record.phone,
         item.record.fullAddress,
@@ -683,12 +767,55 @@ function enhanceGenerator(root) {
     setStatus(savedUi.exportStatus);
   }
 
-  function handleShare() {
-    if (!current) {
+  function exportSavedJson() {
+    if (!saved.length) {
       return;
     }
 
-    const payload = buildSharePayload(current);
+    const payload = saved.map((item) => ({
+      savedAt: item.savedAt,
+      countryCode: item.record.countryCode,
+      regionCode: item.record.regionCode,
+      firstName: item.record.firstName,
+      lastName: item.record.lastName,
+      gender: getGenderLabel(item.record.gender, item.record),
+      phone: item.record.phone,
+      email: item.record.email,
+      street: item.record.street,
+      city: item.record.city,
+      state: item.record.stateFullName,
+      postalCode: item.record.postalCode,
+      fullAddress: item.record.fullAddress,
+      latitude: item.record.latitude,
+      longitude: item.record.longitude
+    }));
+
+    const blob = new Blob([`${JSON.stringify(payload, null, 2)}\n`], {
+      type: "application/json;charset=utf-8;"
+    });
+    const downloadUrl = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = downloadUrl;
+    link.download = `${countrySlug}-saved-addresses-${new Date()
+      .toISOString()
+      .slice(0, 10)}.json`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(downloadUrl);
+
+    const statusText = savedUi.exportJsonStatus || savedUi.exportStatus;
+    showToast(statusText);
+    setStatus(statusText);
+  }
+
+  function handleShare() {
+    const view = getResolvedRecord(current);
+    if (!view) {
+      return;
+    }
+
+    const payload = buildSharePayload(view);
 
     if (!payload) {
       setStatus(labels.statusFailed);
@@ -703,11 +830,29 @@ function enhanceGenerator(root) {
   });
 
   copyAllButton.addEventListener("click", () => {
-    void copyCurrentValue(current?.fullAddress || "");
+    const view = getResolvedRecord(current);
+    void copyCurrentValue(view?.fullAddress || "");
+  });
+
+  resultLangButtons.forEach((btn) => {
+    if (!(btn instanceof HTMLButtonElement)) {
+      return;
+    }
+    btn.addEventListener("click", () => {
+      const nextLang = btn.dataset.resultLang;
+      if (!nextLang || nextLang === resultLang) {
+        return;
+      }
+      resultLang = nextLang;
+      renderRecord(current);
+    });
   });
 
   saveButton.addEventListener("click", saveCurrent);
   exportButton.addEventListener("click", exportSavedRecords);
+  if (exportJsonButton instanceof HTMLButtonElement) {
+    exportJsonButton.addEventListener("click", exportSavedJson);
+  }
   shareButton.addEventListener("click", () => {
     handleShare();
   });

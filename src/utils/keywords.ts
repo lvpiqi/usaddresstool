@@ -6,7 +6,7 @@ import { siteConfig, type InfoPageKey, type Locale } from "../data/site";
 type LocalizedKeywords = Record<Locale, string[]>;
 
 const blockedStandaloneKeywords: Record<Locale, string[]> = {
-  zh: ["美国", "加拿大", "日本", "香港", "英国", "印度"],
+  zh: ["美国", "加拿大", "日本", "香港", "英国", "印度", "台湾", "新加坡", "澳大利亚", "德国"],
   en: [
     "united states",
     "us",
@@ -16,9 +16,13 @@ const blockedStandaloneKeywords: Record<Locale, string[]> = {
     "hong kong",
     "united kingdom",
     "uk",
-    "india"
+    "india",
+    "taiwan",
+    "singapore",
+    "australia",
+    "germany"
   ],
-  ja: ["米国", "アメリカ", "カナダ", "日本", "香港", "英国", "イギリス", "インド"]
+  ja: ["米国", "アメリカ", "カナダ", "日本", "香港", "英国", "イギリス", "インド", "台湾", "シンガポール", "オーストラリア", "ドイツ"]
 };
 
 const maxKeywordCount: Record<Locale, number> = {
@@ -63,6 +67,26 @@ const countryGeneratorKeywords: Record<string, LocalizedKeywords> = {
     zh: ["印度地址生成器", "印度真实地址", "印度 PIN Code", "印度州地址", "印度地址工具"],
     en: ["india address generator", "real india address", "india pin code", "india state address", "india address tool"],
     ja: ["インド住所生成", "インド住所ジェネレーター", "インド PIN Code", "州別住所", "住所生成ツール"]
+  },
+  tw: {
+    zh: ["台湾地址生成器", "台湾规范地址", "台湾邮递区号", "台北地址生成", "台湾繁英地址"],
+    en: ["taiwan address generator", "taiwan street address", "taiwan postal code", "taipei address generator", "taiwan address tool"],
+    ja: ["台湾住所生成", "台湾住所ジェネレーター", "台湾郵便番号", "台北住所", "住所生成ツール"]
+  },
+  sg: {
+    zh: ["新加坡地址生成器", "新加坡规范地址", "新加坡 6 位邮编", "新加坡地址工具", "新加坡邮编"],
+    en: ["singapore address generator", "singapore street address", "singapore postal code", "singapore address tool"],
+    ja: ["シンガポール住所生成", "シンガポール住所ジェネレーター", "シンガポール郵便番号", "住所生成ツール"]
+  },
+  au: {
+    zh: ["澳大利亚地址生成器", "澳洲规范地址", "澳洲 4 位邮编", "澳大利亚州地址", "澳洲地址工具"],
+    en: ["australia address generator", "australian street address", "australian postcode", "sydney address generator"],
+    ja: ["オーストラリア住所生成", "オーストラリア住所ジェネレーター", "オーストラリア郵便番号", "州別住所"]
+  },
+  de: {
+    zh: ["德国地址生成器", "德国规范地址", "德国 PLZ 邮编", "柏林地址生成", "德国地址工具"],
+    en: ["germany address generator", "german street address", "german plz postal code", "berlin address generator"],
+    ja: ["ドイツ住所生成", "ドイツ住所ジェネレーター", "ドイツ郵便番号 PLZ", "ベルリン住所"]
   }
 };
 
@@ -96,6 +120,26 @@ const countryFormatKeywords: Record<string, LocalizedKeywords> = {
     zh: ["印度地址格式", "印度地址怎么写", "印度 PIN Code 格式", "印度 locality"],
     en: ["india address format", "how to write an india address", "india pin code format", "india locality address"],
     ja: ["インド住所形式", "インド住所の書き方", "PIN Code 形式", "locality 住所"]
+  },
+  tw: {
+    zh: ["台湾地址格式", "台湾地址怎么写", "台湾邮递区号格式", "台湾英文地址顺序"],
+    en: ["taiwan address format", "how to write a taiwan address", "taiwan postal code format", "taiwan english address"],
+    ja: ["台湾住所形式", "台湾住所の書き方", "台湾郵便番号形式", "台湾英語住所"]
+  },
+  sg: {
+    zh: ["新加坡地址格式", "新加坡地址怎么写", "新加坡 6 位邮编格式", "新加坡邮区"],
+    en: ["singapore address format", "how to write a singapore address", "singapore 6 digit postal code"],
+    ja: ["シンガポール住所形式", "シンガポール住所の書き方", "シンガポール郵便番号形式"]
+  },
+  au: {
+    zh: ["澳大利亚地址格式", "澳洲地址怎么写", "澳洲 Postcode 格式", "澳大利亚州缩写"],
+    en: ["australia address format", "how to write an australian address", "australian postcode format", "australia state abbreviation"],
+    ja: ["オーストラリア住所形式", "オーストラリア住所の書き方", "オーストラリア郵便番号", "州略称"]
+  },
+  de: {
+    zh: ["德国地址格式", "德国地址怎么写", "德国 PLZ 邮编格式", "德国街道门牌顺序"],
+    en: ["germany address format", "how to write a german address", "german plz format", "german street address"],
+    ja: ["ドイツ住所形式", "ドイツ住所の書き方", "ドイツ PLZ 形式", "ドイツ通り番地"]
   }
 };
 

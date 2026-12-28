@@ -3,6 +3,7 @@ import type {
   GeneratorLabels,
   GeneratorRegionOption
 } from "./address-generator.types";
+import { getCountryBySlug } from "../data/countries";
 import type { Locale } from "../data/site";
 
 interface Props {
@@ -65,13 +66,49 @@ const emptyHintByLocale: Record<Locale, string> = {
   ja: "\u4e0a\u306e\u5730\u57df\u3092\u9078\u3093\u3067\u751f\u6210\u3059\u308b\u3068\u3001\u3053\u3053\u306b\u7d50\u679c\u304c\u8868\u793a\u3055\u308c\u307e\u3059\u3002"
 };
 
-const filterHintByLocale: Record<Locale, string> = {
-  zh: "\u25cf \u514d\u8d39\u4f7f\u7528  \u25cf \u771f\u5b9e\u5730\u5740",
-  en: "\u25cf Free to use  \u25cf Real addresses",
-  ja: "\u25cf \u7121\u6599\u5229\u7528  \u25cf \u5b9f\u5728\u4f4f\u6240"
+const trustBadgesByLocale: Record<Locale, string[]> = {
+  zh: ["\u514d\u8d39\u4f7f\u7528", "\u65e0\u9700\u6ce8\u518c", "\u9690\u79c1\u4fdd\u62a4"],
+  en: ["Free to use", "No sign-up", "Privacy first"],
+  ja: ["\u7121\u6599\u5229\u7528", "\u767b\u9332\u4e0d\u8981", "\u30d7\u30e9\u30a4\u30d0\u30b7\u30fc\u4fdd\u8b77"]
 };
 
-const filterHint = filterHintByLocale[locale];
+const trustBadges = trustBadgesByLocale[locale];
+
+function buildRegionSelectPrompt(
+  targetLocale: Locale,
+  slug: string,
+  targetProfile: string
+): string {
+  if (targetProfile === "tax-free") {
+    return {
+      zh: "\u9009\u62e9\u514d\u7a0e\u5dde",
+      en: "Select Tax-Free State",
+      ja: "\u514d\u7a0e\u5dde\u3092\u9078\u629e"
+    }[targetLocale];
+  }
+
+  const rawLabel = getCountryBySlug(slug)?.regionLabel[targetLocale]?.trim();
+  if (!rawLabel) {
+    return {
+      zh: "\u9009\u62e9\u533a\u57df",
+      en: "Select Region",
+      ja: "\u5730\u57df\u3092\u9078\u629e"
+    }[targetLocale];
+  }
+
+  if (targetLocale === "zh") {
+    const normalized = rawLabel === "\u5730\u533a" ? "\u533a\u57df" : rawLabel;
+    return `\u9009\u62e9${normalized}`;
+  }
+
+  if (targetLocale === "ja") {
+    return `${rawLabel}\u3092\u9078\u629e`;
+  }
+
+  return `Select ${rawLabel}`;
+}
+
+const filterHint = buildRegionSelectPrompt(locale, countrySlug, profile);
 
 const emptyHint = labels.emptyHint ?? emptyHintByLocale[locale];
 const normalizedDefaultRegionCode = defaultRegionCode.trim().toUpperCase();
@@ -104,7 +141,10 @@ const fieldRows = [
 const savedUiByLocale = {
   zh: {
     exportLabel: "\u5bfc\u51fa",
+    exportCsvLabel: "\u5bfc\u51fa CSV",
+    exportJsonLabel: "\u5bfc\u51fa JSON",
     exportStatus: "\u5df2\u5bfc\u51fa\u4fdd\u5b58\u7684\u5730\u5740",
+    exportJsonStatus: "\u5df2\u5bfc\u51fa JSON \u6587\u4ef6",
     rowTitle: "\u70b9\u51fb\u6062\u590d\u8fd9\u6761\u5730\u5740",
     columns: {
       name: "\u59d3\u540d",
@@ -116,7 +156,10 @@ const savedUiByLocale = {
   },
   en: {
     exportLabel: "Export",
+    exportCsvLabel: "Export CSV",
+    exportJsonLabel: "Export JSON",
     exportStatus: "Saved addresses exported",
+    exportJsonStatus: "Saved addresses exported as JSON",
     rowTitle: "Click to restore this address",
     columns: {
       name: "Name",
@@ -128,7 +171,10 @@ const savedUiByLocale = {
   },
   ja: {
     exportLabel: "\u30a8\u30af\u30b9\u30dd\u30fc\u30c8",
+    exportCsvLabel: "CSV \u51fa\u529b",
+    exportJsonLabel: "JSON \u51fa\u529b",
     exportStatus: "\u4fdd\u5b58\u3057\u305f\u4f4f\u6240\u3092\u30a8\u30af\u30b9\u30dd\u30fc\u30c8\u3057\u307e\u3057\u305f",
+    exportJsonStatus: "\u4fdd\u5b58\u3057\u305f\u4f4f\u6240\u3092 JSON \u3067\u30a8\u30af\u30b9\u30dd\u30fc\u30c8\u3057\u307e\u3057\u305f",
     rowTitle: "\u3053\u306e\u4f4f\u6240\u3092\u5fa9\u5143",
     columns: {
       name: "\u6c0f\u540d",
@@ -138,6 +184,12 @@ const savedUiByLocale = {
       actions: "\u64cd\u4f5c"
     }
   }
+};
+
+const mapLinkLabelByLocale: Record<Locale, string> = {
+  zh: "\u67e5\u770b\u5730\u56fe",
+  en: "View map",
+  ja: "\u5730\u56f3\u3067\u78ba\u8a8d"
 };
 
 const shareUiByLocale = {
@@ -221,24 +273,35 @@ const configJson = JSON.stringify({
     <span data-copy-toast-message>{labels.statusCopied}</span>
   </div>
 
-  {showIntro ? (
-    <div class={introClass}>
-      <p class="eyebrow">{introEyebrow}</p>
-      {
-        introHeadingTag === "h1" ? (
-          <h1 class="section-title">{countryHeading}</h1>
-        ) : introHeadingTag === "h3" ? (
-          <h3 class="section-title">{countryHeading}</h3>
-        ) : (
-          <h2 class="section-title">{countryHeading}</h2>
-        )
-      }
-      <p class="section-copy">{introDescription}</p>
-      {introMeta ? <p class="generator-intro__meta">{introMeta}</p> : null}
-    </div>
-  ) : null}
+  <div class="generator-hero-split">
+    {showIntro ? (
+      <div class={introClass}>
+        {!compact && introEyebrow ? <p class="eyebrow">{introEyebrow}</p> : null}
+        {
+          introHeadingTag === "h1" ? (
+            <h1 class="section-title">{countryHeading}</h1>
+          ) : introHeadingTag === "h3" ? (
+            <h3 class="section-title">{countryHeading}</h3>
+          ) : (
+            <h2 class="section-title">{countryHeading}</h2>
+          )
+        }
+        <p class="section-copy">{introDescription}</p>
+        {introMeta ? <p class="generator-intro__meta">{introMeta}</p> : null}
+        {compact ? (
+          <div class="generator-trust-badges">
+            {trustBadges.map((item) => (
+              <span class="generator-trust-badges__item">
+                <span class="generator-trust-badges__dot" aria-hidden="true"></span>
+                <span>{item}</span>
+              </span>
+            ))}
+          </div>
+        ) : null}
+      </div>
+    ) : null}
 
-  <section class="generator-toolbar" aria-label={labels.regionLabel}>
+    <section class="generator-toolbar" aria-label={labels.regionLabel}>
     <div class="generator-toolbar__head">
       <p class="generator-toolbar__hint">{filterHint}</p>
     </div>
@@ -277,20 +340,43 @@ const configJson = JSON.stringify({
         </button>
       </div>
     </div>
-  </section>
+    </section>
+  </div>
 
   <div class="generator-result">
     <div class="generator-result__header generator-result__header--simple">
-      <h3>{labels.resultTitle}</h3>
+      <div class="generator-result__title-group">
+        <h3>{labels.resultTitle}</h3>
+        {countrySlug === "hk" || countrySlug === "tw" ? (
+          <div class="result-lang-switch" data-result-lang-switch role="group" aria-label="Address language">
+            <button
+              class="result-lang-switch__btn"
+              data-result-lang="zhHant"
+              data-active="true"
+              type="button"
+            >
+              繁體
+            </button>
+            <button
+              class="result-lang-switch__btn"
+              data-result-lang="en"
+              data-active="false"
+              type="button"
+            >
+              English
+            </button>
+          </div>
+        ) : null}
+      </div>
       <div class="generator-result__quick">
         <button class="button button--ghost" data-copy-all disabled type="button">
           {labels.copyAll}
         </button>
-        <button class="button button--ghost" data-save-button disabled type="button">
-          {labels.save}
-        </button>
-        <button class="button button--ghost" data-share-button disabled type="button">
+        <button class="button button--share" data-share-button disabled type="button">
           {labels.share}
+        </button>
+        <button class="button button--save" data-save-button disabled type="button">
+          {labels.save}
         </button>
       </div>
     </div>
@@ -336,24 +422,62 @@ const configJson = JSON.stringify({
         </div>
       ))}
     </div>
+
+    <div class="generator-result__footer">
+      <a
+        class="button button--map"
+        data-map-link
+        hidden
+        rel="noopener noreferrer nofollow"
+        target="_blank"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path
+            d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10Z"
+            fill="none"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+          ></path>
+          <circle cx="12" cy="11" r="2.2" fill="none" stroke="currentColor" stroke-width="2"></circle>
+        </svg>
+        <span>{mapLinkLabelByLocale[locale]}</span>
+      </a>
+    </div>
   </div>
 
   <div class="saved-panel" data-saved-panel hidden>
     <div class="saved-panel__header">
       <h3>{labels.savedTitle}</h3>
-      <button class="button button--primary saved-export-button" data-export-saved type="button">
-        <svg aria-hidden="true" viewBox="0 0 24 24">
-          <path
-            d="M12 4v10m0 0 4-4m-4 4-4-4M5 18h14"
-            fill="none"
-            stroke="currentColor"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="1.9"
-          ></path>
-        </svg>
-        <span>{savedUiByLocale[locale].exportLabel}</span>
-      </button>
+      <div class="saved-panel__actions">
+        <button class="button button--primary saved-export-button" data-export-saved type="button">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path
+              d="M12 4v10m0 0 4-4m-4 4-4-4M5 18h14"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.9"
+            ></path>
+          </svg>
+          <span>{savedUiByLocale[locale].exportCsvLabel}</span>
+        </button>
+        <button class="button button--ghost saved-export-button" data-export-json type="button">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path
+              d="M12 4v10m0 0 4-4m-4 4-4-4M5 18h14"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.9"
+            ></path>
+          </svg>
+          <span>{savedUiByLocale[locale].exportJsonLabel}</span>
+        </button>
+      </div>
     </div>
 
     <div class="saved-table">

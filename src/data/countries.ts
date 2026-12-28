@@ -1,8 +1,12 @@
+import { auGeneratedAddresses, auGeneratedRegions } from "./au-generated";
 import { caGeneratedAddresses, caGeneratedRegions } from "./ca-generated";
+import { deGeneratedAddresses, deGeneratedRegions } from "./de-generated";
 import { hkGeneratedAddresses, hkGeneratedRegions } from "./hk-generated";
 import type { Locale, LocalizedList, LocalizedText } from "./site";
 import { inGeneratedAddresses, inGeneratedRegions } from "./in-generated";
 import { jpGeneratedAddresses, jpGeneratedRegions } from "./jp-generated";
+import { sgGeneratedAddresses, sgGeneratedRegions } from "./sg-generated";
+import { twGeneratedAddresses, twGeneratedRegions } from "./tw-generated";
 import { ukGeneratedAddresses, ukGeneratedRegions } from "./uk-generated";
 import { usGeneratedRegions } from "./us-generated";
 
@@ -35,9 +39,12 @@ export interface FaqRecord {
   answer: LocalizedText;
 }
 
+export type CountryContinent = "na" | "apac" | "eu" | "other";
+
 export interface CountryRecord {
   code: string;
   slug: string;
+  continent?: CountryContinent;
   name: LocalizedText;
   directoryExcerpt: LocalizedText;
   heading: LocalizedText;
@@ -167,6 +174,7 @@ const countries: CountryRecord[] = [
   {
     code: "US",
     slug: "us",
+    continent: "na",
     name: text("美国", "United States", "米国"),
     directoryExcerpt: text(
       "首页主国家页，围绕州筛选、ZIP Code 和字段复制展开。",
@@ -315,6 +323,7 @@ const countries: CountryRecord[] = [
   {
     code: "HK",
     slug: "hk",
+    continent: "apac",
     name: text("香港", "Hong Kong", "香港"),
     directoryExcerpt: text(
       "适合展示香港地址里楼宇、街道和区域并存的结构。",
@@ -395,6 +404,7 @@ const countries: CountryRecord[] = [
   {
     code: "UK",
     slug: "uk",
+    continent: "eu",
     name: text("英国", "United Kingdom", "英国"),
     directoryExcerpt: text(
       "围绕 postcode、post town 与地区过滤展开的英国地址页。",
@@ -475,6 +485,7 @@ const countries: CountryRecord[] = [
   {
     code: "JP",
     slug: "jp",
+    continent: "apac",
     name: text("日本", "Japan", "日本"),
     directoryExcerpt: text(
       "强调都道府县、邮编和日文/英文地址顺序差异的日本地址页。",
@@ -555,6 +566,7 @@ const countries: CountryRecord[] = [
   {
     code: "CA",
     slug: "ca",
+    continent: "na",
     name: text("加拿大", "Canada", "カナダ"),
     directoryExcerpt: text(
       "围绕 province、postal code 和单位号顺序的加拿大地址页。",
@@ -635,6 +647,7 @@ const countries: CountryRecord[] = [
   {
     code: "IN",
     slug: "in",
+    continent: "apac",
     name: text("印度", "India", "インド"),
     directoryExcerpt: text(
       "适合解释 PIN Code、state、district 和 locality 关系的印度地址页。",
@@ -711,6 +724,330 @@ const countries: CountryRecord[] = [
     regions: inGeneratedRegions,
     addresses: inGeneratedAddresses,
     relatedPosts: ["india-address-format-guide", "why-real-address-data"]
+  },
+  {
+    code: "TW",
+    slug: "tw",
+    continent: "apac",
+    name: text("台湾", "Taiwan", "台湾"),
+    directoryExcerpt: text(
+      "支持六都筛选、邮递区号与繁英结果一键切换的台湾地址页。",
+      "Taiwan address page with major city filters, postal codes, and instant Traditional Chinese / English switching.",
+      "六都フィルター、郵便番号、繁体字・英語の結果切替に対応した台湾住所ページです。"
+    ),
+    heading: text("台湾地址生成器", "Taiwan Address Generator", "台湾住所ジェネレーター"),
+    metaDescription: text(
+      "生成含台湾六都真实路名、行政区与邮递区号的台湾地址，支持繁英切换、复制、保存和分享。",
+      "Generate realistic Taiwan addresses with city filters, postal codes, and Traditional Chinese / English switching for QA and form validation.",
+      "台湾の主要都市と郵便番号に対応した住所を生成できます。繁体字・英語切替、コピー、保存、共有に対応しています。"
+    ),
+    heroIntro: text(
+      "台湾地址兼顾繁體中文与英文两种书写顺序，支持按六都筛选并在结果区一键切换繁英显示。",
+      "Taiwan addresses follow distinct Traditional Chinese and English ordering, with city filtering and instant bilingual result switching.",
+      "台湾住所は繁体字と英語で記載順序が異なるため、主要都市フィルターと結果の繁英切替を備えています。"
+    ),
+    toolSummary: text(
+      "台湾页适合测试繁體中文与英文地址顺序差异、3/5 码邮递区号及行政区字段。",
+      "The Taiwan page fits bilingual address-order testing, 3/5-digit postal validation, and district field checks.",
+      "台湾ページは繁英の住所順序差、3〜5 桁郵便番号、行政区項目の検証に向いています。"
+    ),
+    regionLabel: text("县市", "City", "都市"),
+    formatRules: list(
+      [
+        "繁體中文格式通常从邮递区号与县市开始，依次写行政区、路名、段数与門牌號。",
+        "英文格式则从门牌号（No.）、路名、行政区、县市、邮递区号到 Taiwan 由小到大排列。",
+        "前 3 码邮递区号直接对应县市与行政区，如 110 对应臺北市信義區。"
+      ],
+      [
+        "Traditional Chinese Taiwan addresses run from postal code and city down to district, road, section, and number.",
+        "English Taiwan addresses reverse that order from house number (No.) up to district, city, postal code, and Taiwan.",
+        "The leading 3 digits map directly to city and district, such as 110 for Xinyi District, Taipei."
+      ],
+      [
+        "繁体字表記は郵便番号・市・行政区・通り・段・番地の順（大から小）で記載します。",
+        "英語表記は番地（No.）・通り・行政区・市・郵便番号・Taiwan の順（小から大）になります。",
+        "先頭 3 桁の郵便番号が市と行政区に対応しています（例：110 は台北市信義区）。"
+      ]
+    ),
+    regionNotes: list(
+      [
+        "覆盖台北、新北、台中、高雄、桃园、台南六都真实商业与公共门牌。",
+        "默认输出繁體中文结果，点击结果区 English 可秒切对应官方英文路名与拼音姓名。",
+        "所有地址均来自真实道路字典，无私人住宅与伪造门牌。"
+      ],
+      [
+        "Covers real commercial and public street numbers across Taipei, New Taipei, Taichung, Kaohsiung, Taoyuan, and Tainan.",
+        "Defaults to Traditional Chinese results and switches instantly to matched English road names in the result panel.",
+        "Every entry uses verified bilingual street records with no synthetic house-number offsets."
+      ],
+      [
+        "台北・新北・台中・高雄・桃園・台南の 6 直轄市にある実在の商業・公共施設の番地を収録しています。",
+        "初期表示は繁体字で、結果欄の English ボタンから対応する公式英語表記へ即座に切り替えられます。",
+        "すべて実在の二言語道路データに基づき、番地の擬似生成は行いません。"
+      ]
+    ),
+    useCases: list(
+      ["跨境电商与繁中/英文双语表单测试", "台湾 3/5 码邮递区号与行政区校验", "繁体与拉丁字符混排场景演示"],
+      ["Bilingual Traditional Chinese / English form testing", "Taiwan 3/5-digit postal code and district checks", "Cross-border checkout demos"],
+      ["繁英二言語フォームの入力検証", "台湾の郵便番号・行政区バリデーション", "越境チェックアウトのデモ"]
+    ),
+    sampleAddress: list(
+      ["110 臺北市信義區信義路五段122號", "No. 122, Section 5, Xinyi Road", "Xinyi Dist., Taipei City 110", "Taiwan"],
+      ["No. 122, Section 5, Xinyi Road", "Xinyi Dist., Taipei City 110", "Taiwan"],
+      ["110 臺北市信義區信義路五段122號", "No. 122, Section 5, Xinyi Road", "Xinyi Dist., Taipei City 110, Taiwan"]
+    ),
+    faq: buildFaq(text("台湾", "Taiwan", "台湾"), text("县市", "city", "都市")),
+    stats: [
+      stats("覆盖六都", "Cities covered", "対象都市", "6", "覆盖台北、新北、台中、高雄、桃园、台南六都。", "Covers Taipei, New Taipei, Taichung, Kaohsiung, Taoyuan, and Tainan.", "台北・新北・台中・高雄・桃園・台南の 6 市をカバーします。"),
+      stats("真实门牌", "Real addresses", "実在番地", "300", "全部为真实繁英双语商业与公共设施门牌。", "300 real bilingual commercial and public street records.", "すべて実在する繁英二言語の商業・公共施設データです。"),
+      stats("双语结果", "Bilingual output", "二言語切替", "繁 / EN", "默认繁體中文，结果区一键 0ms 切换英文。", "Traditional Chinese default with instant English toggle.", "繁体字を初期表示し、結果欄で即座に英語へ切替可能です。")
+    ],
+    regions: twGeneratedRegions,
+    addresses: twGeneratedAddresses,
+    relatedPosts: ["zip-vs-postal-code", "why-real-address-data"]
+  },
+  {
+    code: "SG",
+    slug: "sg",
+    continent: "apac",
+    name: text("新加坡", "Singapore", "シンガポール"),
+    directoryExcerpt: text(
+      "聚焦 6 位真实 Postal Code 与五大规划分区的新加坡地址页。",
+      "Singapore address page focused on accurate 6-digit postal codes and five URA regions.",
+      "6 桁郵便番号と 5 地域区分に対応したシンガポール住所ページです。"
+    ),
+    heading: text("新加坡地址生成器", "Singapore Address Generator", "シンガポール住所ジェネレーター"),
+    metaDescription: text(
+      "生成带真实 6 位 Postal Code 与五大分区的新加坡地址，支持复制、保存、地图查看与分享。",
+      "Generate Singapore addresses with valid 6-digit postal codes across all five regions for QA, checkout testing, and form validation.",
+      "実在の 6 桁郵便番号と 5 地域フィルターに対応したシンガポール住所を生成できます。コピー・保存・共有に対応しています。"
+    ),
+    heroIntro: text(
+      "新加坡地址结构紧凑且高度依赖 6 位 Postal Code 定位建筑，支持按五大区域筛选生成真实门牌。",
+      "Singapore addresses are compact and rely heavily on 6-digit postal codes to pinpoint buildings, with filtering across five regions.",
+      "シンガポール住所は 6 桁郵便番号で建物を特定する簡潔な構成で、5 地域から絞り込んで生成できます。"
+    ),
+    toolSummary: text(
+      "新加坡页适合验证 6 位纯数字邮编规则、无州/省层级表单以及 +65 手机号格式。",
+      "The Singapore page is ideal for 6-digit numeric postal rules, no-state form layouts, and +65 phone checks.",
+      "6 桁郵便番号ルール、州項目のないフォーム、+65 電話番号の検証に適しています。"
+    ),
+    regionLabel: text("区域", "Region", "地域"),
+    formatRules: list(
+      [
+        "新加坡标准邮编固定为 6 位数字，前 2 位对应邮区（Sector 01–82），后 4 位定位具体建筑。",
+        "标准格式通常为「门牌 + 街道名，Singapore + 6 位邮编」，无需填写州或省字段。",
+        "英文路名清晰统一，常与楼栋或商圈规划区配合使用。"
+      ],
+      [
+        "Singapore postal codes are fixed at 6 digits: the first 2 digits mark the sector (01–82) and the last 4 identify the building.",
+        "Standard format pairs street number and street name with 'Singapore' plus the 6-digit postal code—no state field is used.",
+        "Street naming is clean English and pairs cleanly with planning-area districts."
+      ],
+      [
+        "シンガポールの郵便番号は固定 6 桁で、先頭 2 桁がセクター（01〜82）、下 4 桁が建物を示します。",
+        "基本形式は「番地・通り名, Singapore + 6 桁郵便番号」で、州項目は不要です。",
+        "通り名は英語で統一されており、各地区名と組み合わせて確認できます。"
+      ]
+    ),
+    regionNotes: list(
+      [
+        "覆盖中区、东区、西区、东北区与北区 5 大规划区域。",
+        "300 条地址对应 300 个独立真实 6 位 Postal Code，避免邮编重复。",
+        "号码段按 +65 8xxx/9xxx 本地手机号规则生成。"
+      ],
+      [
+        "Covers Central, East, West, North-East, and North planning regions.",
+        "Includes 300 real addresses mapped to 300 distinct 6-digit postal codes.",
+        "Generates local +65 8xxx/9xxx mobile number formats."
+      ],
+      [
+        "中央・東部・西部・北東部・北部の 5 地域をカバーしています。",
+        "300 件すべてが異なる実在 6 桁郵便番号に対応しています。",
+        "電話番号は現地携帯形式（+65 8xxx/9xxx）で生成されます。"
+      ]
+    ),
+    useCases: list(
+      ["东南亚跨境电商与 SaaS 注册表单测试", "6 位纯数字 Postal Code 校验", "无 State/Province 字段的地址布局验证"],
+      ["Southeast Asia e-commerce and SaaS sign-up tests", "6-digit numeric postal code validation", "No-state address form layout checks"],
+      ["東南アジア向け EC・SaaS 登録テスト", "6 桁郵便番号バリデーション", "州項目のない住所フォーム検証"]
+    ),
+    sampleAddress: list(
+      ["391A Orchard Road", "Singapore 238873"],
+      ["391A Orchard Road", "Singapore 238873"],
+      ["391A Orchard Road", "Singapore 238873"]
+    ),
+    faq: buildFaq(text("新加坡", "Singapore", "シンガポール"), text("区域", "region", "地域")),
+    stats: [
+      stats("覆盖分区", "Regions covered", "対象地域", "5", "覆盖新加坡 5 大规划区域。", "Covers all five Singapore planning regions.", "シンガポールの 5 地域をすべてカバーします。"),
+      stats("独立邮编", "Unique postcodes", "固有郵便番号", "300", "300 条真实商业/公共门牌，对应 300 个独立 6 位邮编。", "300 real commercial/public records with 300 distinct 6-digit postcodes.", "300 件の実在番地と 300 個の固有 6 桁郵便番号を収録。"),
+      stats("字段重点", "Field focus", "項目の焦点", "6-Digit", "6 位 Postal Code 是新加坡地址核心。", "6-digit postal code precision is the key signal.", "6 桁郵便番号の正確性が中心です。")
+    ],
+    regions: sgGeneratedRegions,
+    addresses: sgGeneratedAddresses,
+    relatedPosts: ["zip-vs-postal-code", "why-real-address-data"]
+  },
+  {
+    code: "AU",
+    slug: "au",
+    continent: "apac",
+    name: text("澳大利亚", "Australia", "オーストラリア"),
+    directoryExcerpt: text(
+      "支持澳洲核心州筛选、Suburb 与 4 位 Postcode 匹配的澳大利亚地址页。",
+      "Australia address page with state filters, real suburbs, and state-matched 4-digit postcodes.",
+      "主要州フィルター、Suburb、州と一致する 4 桁郵便番号に対応したオーストラリア住所ページです。"
+    ),
+    heading: text("澳大利亚地址生成器", "Australia Address Generator", "オーストラリア住所ジェネレーター"),
+    metaDescription: text(
+      "生成带新南威尔士、维多利亚等核心州与匹配 4 位 Postcode 的澳大利亚规范地址，支持复制、保存和分享。",
+      "Generate Australian addresses by state with matching 4-digit postcodes and suburbs for QA, shipping forms, and database seeding.",
+      "NSW・VIC・QLD など主要州と 4 桁郵便番号が一致するオーストラリア住所を生成できます。コピー・保存・共有に対応。"
+    ),
+    heroIntro: text(
+      "澳大利亚地址强调 Suburb、州缩写（NSW/VIC/QLD/WA/SA）与 4 位 Postcode 号段一致，适合亚太英语表单测试。",
+      "Australian addresses combine street, suburb, state abbreviation, and state-matched 4-digit postcodes for reliable form testing.",
+      "オーストラリア住所は Suburb、州略称、4 桁郵便番号の整合が重要なため、州別に実在番地を生成できます。"
+    ),
+    toolSummary: text(
+      "澳大利亚页适合校验 4 位 Postcode 与州号段联动、Suburb 字段与 +61 手机格式。",
+      "The Australia page fits 4-digit state-postcode validation, suburb fields, and +61 mobile formatting.",
+      "4 桁郵便番号と州の整合チェック、Suburb 項目、+61 電話番号形式の確認に適しています。"
+    ),
+    regionLabel: text("州", "State", "州"),
+    formatRules: list(
+      [
+        "澳大利亚标准顺序为「门牌街道，Suburb，州缩写 + 4 位 Postcode，Australia」。",
+        "4 位 Postcode 与州严格对应：NSW 为 2xxx、VIC 为 3xxx、QLD 为 4xxx、SA 为 5xxx、WA 为 6xxx。",
+        "街道后通常填写具体城区 Suburb（如 Camperdown、Bondi Beach）而非泛称大都市名。"
+      ],
+      [
+        "Standard Australian order is street, suburb, state abbreviation plus 4-digit postcode, and Australia.",
+        "4-digit postcodes strictly map to states: NSW 2xxx, VIC 3xxx, QLD 4xxx, SA 5xxx, and WA 6xxx.",
+        "The locality line uses the specific suburb (such as Camperdown or Bondi Beach) rather than only a metro label."
+      ],
+      [
+        "標準順序は「番地・通り、Suburb、州略称 + 4 桁郵便番号、Australia」です。",
+        "4 桁郵便番号は州ごとに決まっています（NSW 2xxx、VIC 3xxx、QLD 4xxx、SA 5xxx、WA 6xxx）。",
+        "都市名欄には具体的な Suburb（地区名）を入れるのが一般的です。"
+      ]
+    ),
+    regionNotes: list(
+      [
+        "覆盖新南威尔士、维多利亚、昆士兰、西澳、南澳 5 大核心州。",
+        "300 条真实商业与公共门牌覆盖 300 个独立 4 位 Postcode。",
+        "每条记录均校验 Postcode 与所属州号段严格一致。"
+      ],
+      [
+        "Covers New South Wales, Victoria, Queensland, Western Australia, and South Australia.",
+        "300 real commercial and public street records span 300 distinct 4-digit postcodes.",
+        "Every entry is validated so the 4-digit postcode matches its state range."
+      ],
+      [
+        "NSW・VIC・QLD・WA・SA の主要 5 州をカバーしています。",
+        "300 件の実在番地で 300 個の固有 4 桁郵便番号を収録しています。",
+        "全件で州と郵便番号帯の整合を検証済みです。"
+      ]
+    ),
+    useCases: list(
+      ["澳洲电商配送与账单地址测试", "州缩写与 4 位 Postcode 联动校验", "英语市场多国表单字段对比"],
+      ["Australian shipping and billing form testing", "State-abbreviation and 4-digit postcode cross-checks", "Multi-country English form comparisons"],
+      ["オーストラリア向け配送・請求フォーム検証", "州略称と 4 桁郵便番号の整合確認", "英語圏フォームの項目比較"]
+    ),
+    sampleAddress: list(
+      ["38 College Street", "Sydney, NSW 2010", "Australia"],
+      ["38 College Street", "Sydney, NSW 2010", "Australia"],
+      ["38 College Street", "Sydney, NSW 2010", "Australia"]
+    ),
+    faq: buildFaq(text("澳大利亚", "Australia", "オーストラリア"), text("州", "state", "州")),
+    stats: [
+      stats("覆盖核心州", "States covered", "対象州", "5", "覆盖 NSW、VIC、QLD、WA、SA 五大州。", "Covers NSW, VIC, QLD, WA, and SA.", "NSW・VIC・QLD・WA・SA の 5 州をカバーします。"),
+      stats("独立邮编", "Unique postcodes", "固有郵便番号", "300", "300 条真实门牌对应 300 个独立 4 位邮编。", "300 real street records with 300 unique 4-digit postcodes.", "300 件の実在番地と 300 個の固有 4 桁郵便番号を収録。"),
+      stats("字段重点", "Field focus", "項目の焦点", "Suburb", "Suburb、州缩写与 4 位 Postcode 严格匹配。", "Suburb, state code, and 4-digit postcode alignment.", "Suburb・州略称・4 桁郵便番号の整合が中心です。")
+    ],
+    regions: auGeneratedRegions,
+    addresses: auGeneratedAddresses,
+    relatedPosts: ["zip-vs-postal-code", "why-real-address-data"]
+  },
+  {
+    code: "DE",
+    slug: "de",
+    continent: "eu",
+    name: text("德国", "Germany", "ドイツ"),
+    directoryExcerpt: text(
+      "符合德式「街名在前、门牌在后」与 5 位 PLZ 邮编规范的德国地址页。",
+      "Germany address page using authentic street-before-number formatting and valid 5-digit PLZ codes.",
+      "通り名の後に番地を置くドイツ標準形式と 5 桁 PLZ に対応したドイツ住所ページです。"
+    ),
+    heading: text("德国地址生成器", "Germany Address Generator", "ドイツ住所ジェネレーター"),
+    metaDescription: text(
+      "生成符合德式街道门牌顺序与 5 位 PLZ 邮编的德国规范地址，覆盖柏林、慕尼黑、科隆、法兰克福与汉堡。",
+      "Generate authentic German addresses with street-plus-number order and 5-digit PLZ codes across Berlin, Bavaria, NRW, Hesse, and Hamburg.",
+      "ドイツ標準の通り名＋番地形式と 5 桁 PLZ 郵便番号に対応したドイツ住所を生成できます。コピー・保存・共有に対応。"
+    ),
+    heroIntro: text(
+      "德国地址采用「街道名 + 门牌号」及「5 位 PLZ + 城市」顺序，并含真实德语字符，适合欧洲表单与编码测试。",
+      "German addresses put house numbers after street names and 5-digit PLZ codes before city names, ideal for European QA and UTF-8 testing.",
+      "ドイツ住所は通り名の後ろに番地、都市名の前に 5 桁 PLZ を置くのが標準で、欧州向けフォームや文字コード検証に最適です。"
+    ),
+    toolSummary: text(
+      "德国页适合验证欧洲 5 位 PLZ 邮编、德式街道门牌顺序以及 ä/ö/ü/ß 字符兼容性。",
+      "The Germany page is built for 5-digit PLZ validation, German street ordering, and Umlaut/ß character testing.",
+      "5 桁 PLZ 検証、ドイツ式通り番地順序、ä/ö/ü/ß の UTF-8 互換性テストに向いています。"
+    ),
+    regionLabel: text("联邦州", "State", "連邦州"),
+    formatRules: list(
+      [
+        "德国门牌号位于街道名之后，如 Kantstraße 30、Dorotheenstraße 30。",
+        "5 位邮编（PLZ）固定写在城市名之前且中间以空格分隔，如 10117 Berlin。",
+        "真实德语街道与城市名包含 ä、ö、ü、ß 字符，适合提前检测表单编码兼容性。"
+      ],
+      [
+        "German house numbers follow the street name, such as Kantstraße 30 or Dorotheenstraße 30.",
+        "The 5-digit Postleitzahl (PLZ) always precedes the city name with a space, such as 10117 Berlin.",
+        "Authentic names include ä, ö, ü, and ß characters, helping catch UTF-8 or regex issues early."
+      ],
+      [
+        "番地は通り名の後ろに書きます（例：Kantstraße 30、Dorotheenstraße 30）。",
+        "5 桁の郵便番号（PLZ）は必ず都市名の前に半角スペース区切りで置きます（例：10117 Berlin）。",
+        "ä・ö・ü・ß を含む実在表記により、UTF-8 や入力制限の不具合を早期に確認できます。"
+      ]
+    ),
+    regionNotes: list(
+      [
+        "覆盖柏林、巴伐利亚（慕尼黑/纽伦堡）、北威州（科隆/杜塞尔多夫/多特蒙德）、黑森州（法兰克福）与汉堡 5 大核心州。",
+        "300 条真实商业/公共门牌对应 287 个独立 5 位 PLZ 邮编。",
+        "号码段按德国 +49 手机号码规范生成，搭配德语常见姓名。"
+      ],
+      [
+        "Covers Berlin, Bavaria (Munich/Nuremberg), North Rhine-Westphalia (Cologne/Düsseldorf/Dortmund), Hesse (Frankfurt), and Hamburg.",
+        "300 real commercial/public records span 287 distinct 5-digit PLZ postal codes.",
+        "Pairs authentic German names with +49 mobile formats."
+      ],
+      [
+        "ベルリン・バイエルン・ノルトライン＝ヴェストファーレン・ヘッセン・ハンブルクの主要 5 州をカバー。",
+        "300 件の実在番地に 287 個の固有 5 桁 PLZ を収録しています。",
+        "ドイツの一般的な氏名と +49 携帯番号形式を組み合わせて生成します。"
+      ]
+    ),
+    useCases: list(
+      ["欧洲区电商与支付表单测试", "5 位 PLZ 邮编与德式街名顺序校验", "UTF-8 特殊字符（ä/ö/ü/ß）输入兼容性验证"],
+      ["European checkout and payment form testing", "5-digit PLZ and street-plus-number validation", "UTF-8 Umlaut and ß input compatibility checks"],
+      ["欧州向け EC・決済フォーム検証", "5 桁 PLZ と通り名＋番地形式の確認", "ä/ö/ü/ß など UTF-8 文字の互換テスト"]
+    ),
+    sampleAddress: list(
+      ["Dorotheenstraße 30", "10117 Berlin", "Germany"],
+      ["Dorotheenstraße 30", "10117 Berlin", "Germany"],
+      ["Dorotheenstraße 30", "10117 Berlin", "Germany"]
+    ),
+    faq: buildFaq(text("德国", "Germany", "ドイツ"), text("联邦州", "state", "連邦州")),
+    stats: [
+      stats("覆盖联邦州", "States covered", "対象州", "5", "覆盖柏林、巴伐利亚、北威、黑森、汉堡 5 大核心州。", "Covers Berlin, Bavaria, NRW, Hesse, and Hamburg.", "主要 5 連邦州をカバーします。"),
+      stats("独立 PLZ", "Unique PLZ", "固有 PLZ", "287", "300 条真实门牌覆盖 287 个独立 5 位 PLZ 邮编。", "300 real street records across 287 distinct 5-digit PLZ codes.", "300 件の実在番地で 287 個の固有 5 桁 PLZ を収録。"),
+      stats("字段重点", "Field focus", "項目の焦点", "PLZ", "街名在前与 5 位 PLZ 在城市前是德国核心规范。", "Street-before-number and PLZ-before-city formatting.", "通り名＋番地と PLZ 先行の標準形式が中心です。")
+    ],
+    regions: deGeneratedRegions,
+    addresses: deGeneratedAddresses,
+    relatedPosts: ["zip-vs-postal-code", "why-real-address-data"]
   }
 ];
 

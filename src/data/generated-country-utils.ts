@@ -29,7 +29,7 @@ export interface RegionSeed<Code extends string = string> {
   localities: LocalitySeed[];
 }
 
-export type GeneratedAddressFormat = "default" | "uk" | "hk" | "india";
+export type GeneratedAddressFormat = "default" | "uk" | "hk" | "india" | "sg" | "au" | "de";
 
 const defaultRecipient = text("测试收件人", "Test Receiver", "テスト受取人");
 
@@ -254,4 +254,225 @@ export function buildGeneratedCountryData<Code extends string>(
   );
 
   return { regions, addresses };
+}
+
+export type CompactAddressTuple = readonly [
+  regionCode: string,
+  city: string,
+  district: string,
+  street: string,
+  postalCode: string,
+  latitude: number,
+  longitude: number
+];
+
+export function buildCompactCountryAddresses(
+  prefix: string,
+  regions: RegionRecord[],
+  tuples: readonly CompactAddressTuple[],
+  options: {
+    countryLabel: LocalizedText;
+    defaultPhone: string;
+    format?: GeneratedAddressFormat;
+  }
+): AddressRecord[] {
+  const format = options.format ?? "default";
+  const regionMap = new Map(regions.map((r) => [r.code, r.name]));
+
+  return tuples.map(([regionCode, city, district, streetVal, postalCode, latitude, longitude], idx) => {
+    const regionName = regionMap.get(regionCode) ?? text(regionCode, regionCode, regionCode);
+    const districtOpt = district || undefined;
+
+    const fullAddress = (() => {
+      switch (format) {
+        case "hk": {
+          const en = [streetVal, districtOpt, city].filter(Boolean).join(", ");
+          return text(en, en, en);
+        }
+        case "uk": {
+          const en = [streetVal, city, regionName.en, postalCode, options.countryLabel.en]
+            .filter(Boolean)
+            .join(", ");
+          return text(en, en, en);
+        }
+        case "india": {
+          const en = [streetVal, districtOpt, city, `${regionName.en} ${postalCode}`, options.countryLabel.en]
+            .filter(Boolean)
+            .join(", ");
+          return text(en, en, en);
+        }
+        case "sg": {
+          const en = [streetVal, `Singapore ${postalCode}`].filter(Boolean).join(", ");
+          return text(en, en, en);
+        }
+        case "au": {
+          const en = [streetVal, city, `${regionCode} ${postalCode}`, options.countryLabel.en]
+            .filter(Boolean)
+            .join(", ");
+          return text(en, en, en);
+        }
+        case "de": {
+          const en = [streetVal, `${postalCode} ${city}`, options.countryLabel.en]
+            .filter(Boolean)
+            .join(", ");
+          return text(en, en, en);
+        }
+        default: {
+          const en = [streetVal, city, `${regionName.en} ${postalCode}`, options.countryLabel.en]
+            .filter(Boolean)
+            .join(", ");
+          return text(en, en, en);
+        }
+      }
+    })();
+
+    return {
+      id: `${prefix}-${regionCode.toLowerCase()}-${String(idx + 1).padStart(3, "0")}`,
+      regionCode,
+      venue: localizedText(districtOpt ?? city),
+      recipient: defaultRecipient,
+      street: streetVal,
+      district: districtOpt,
+      city,
+      postalCode,
+      phone: options.defaultPhone,
+      email: `${prefix}.${regionCode.toLowerCase()}.${idx + 1}@example.com`,
+      fullAddress,
+      latitude,
+      longitude
+    };
+  });
+}
+
+export type CompactHkTuple = readonly [
+  regionCode: string,
+  districtEn: string,
+  districtZh: string,
+  streetEn: string,
+  streetZh: string,
+  postalCode: string,
+  latitude: number,
+  longitude: number
+];
+
+const hkRegionZhHant: Record<string, string> = {
+  HKI: "香港島",
+  KOW: "九龍",
+  NT: "新界"
+};
+
+export function buildCompactHongKongAddresses(
+  regions: RegionRecord[],
+  tuples: readonly CompactHkTuple[]
+): AddressRecord[] {
+  const regionMap = new Map(regions.map((r) => [r.code, r.name]));
+
+  return tuples.map(([regionCode, districtEn, districtZh, streetEn, streetZh, postalCode, latitude, longitude], idx) => {
+    const regionName = regionMap.get(regionCode) ?? text(regionCode, regionCode, regionCode);
+    const regionHant = hkRegionZhHant[regionCode] ?? regionName.zh;
+    const enFull = [streetEn, districtEn, regionName.en, "Hong Kong"].filter(Boolean).join(", ");
+    const zhFull = `${regionHant}${districtZh}${streetZh}`;
+
+    return {
+      id: `hk-${regionCode.toLowerCase()}-${String(idx + 1).padStart(3, "0")}`,
+      regionCode,
+      venue: text(districtZh, districtEn, districtZh),
+      recipient: defaultRecipient,
+      street: streetEn,
+      streetLocalized: text(streetZh, streetEn, streetZh),
+      district: districtEn,
+      districtLocalized: text(districtZh, districtEn, districtZh),
+      city: districtEn,
+      cityLocalized: text(districtZh, districtEn, districtZh),
+      postalCode,
+      phone: "+852 2000 0000",
+      email: `hk.${regionCode.toLowerCase()}.${idx + 1}@example.com`,
+      fullAddress: text(zhFull, enFull, zhFull),
+      latitude,
+      longitude
+    };
+  });
+}
+
+export type CompactJapanTuple = readonly [
+  regionCode: string,
+  cityEn: string,
+  cityJa: string,
+  streetEn: string,
+  streetJa: string,
+  postalCode: string,
+  latitude: number,
+  longitude: number
+];
+
+const twRegionZhHant: Record<string, string> = {
+  TPE: "臺北市",
+  NWT: "新北市",
+  TXG: "臺中市",
+  KHH: "高雄市",
+  TAO: "桃園市",
+  TNN: "臺南市"
+};
+
+export function buildCompactTaiwanAddresses(
+  regions: RegionRecord[],
+  tuples: readonly CompactHkTuple[]
+): AddressRecord[] {
+  const regionMap = new Map(regions.map((r) => [r.code, r.name]));
+
+  return tuples.map(([regionCode, districtEn, districtZh, streetEn, streetZh, postalCode, latitude, longitude], idx) => {
+    const regionName = regionMap.get(regionCode) ?? text(regionCode, regionCode, regionCode);
+    const regionHant = twRegionZhHant[regionCode] ?? regionName.zh;
+    const enFull = [streetEn, districtEn, `${regionName.en} ${postalCode}`, "Taiwan"].filter(Boolean).join(", ");
+    const zhFull = `${postalCode} ${regionHant}${districtZh}${streetZh}`;
+
+    return {
+      id: `tw-${regionCode.toLowerCase()}-${String(idx + 1).padStart(3, "0")}`,
+      regionCode,
+      venue: text(districtZh, districtEn, districtZh),
+      recipient: defaultRecipient,
+      street: streetEn,
+      streetLocalized: text(streetZh, streetEn, streetZh),
+      district: districtEn,
+      districtLocalized: text(districtZh, districtEn, districtZh),
+      city: districtEn,
+      cityLocalized: text(districtZh, districtEn, districtZh),
+      postalCode,
+      phone: "+886 912-000-000",
+      email: `tw.${regionCode.toLowerCase()}.${idx + 1}@example.com`,
+      fullAddress: text(zhFull, enFull, zhFull),
+      latitude,
+      longitude
+    };
+  });
+}
+
+export function buildCompactJapanAddresses(
+  regions: RegionRecord[],
+  tuples: readonly CompactJapanTuple[]
+): AddressRecord[] {
+  const regionMap = new Map(regions.map((r) => [r.code, r.name]));
+
+  return tuples.map(([regionCode, cityEn, cityJa, streetEn, streetJa, postalCode, latitude, longitude], idx) => {
+    const regionName = regionMap.get(regionCode) ?? text(regionCode, regionCode, regionCode);
+    const enFull = [streetEn, cityEn, `${regionName.en} ${postalCode}`, "Japan"].filter(Boolean).join(", ");
+    const jaFull = `〒${postalCode} ${regionName.ja}${cityJa}${streetJa}, 日本`;
+
+    return {
+      id: `jp-${regionCode.toLowerCase()}-${String(idx + 1).padStart(3, "0")}`,
+      regionCode,
+      venue: text(cityJa, cityEn, cityJa),
+      recipient: defaultRecipient,
+      street: streetEn,
+      streetLocalized: text(streetJa, streetEn, streetJa),
+      city: cityEn,
+      cityLocalized: text(cityJa, cityEn, cityJa),
+      postalCode,
+      phone: "+81 3-3000-0000",
+      email: `jp.${regionCode.toLowerCase()}.${idx + 1}@example.com`,
+      fullAddress: text(jaFull, enFull, jaFull),
+      latitude,
+      longitude
+    };
+  });
 }

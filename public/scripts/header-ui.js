@@ -39,20 +39,61 @@ function updateSavedAddressLinks() {
     const label = node.dataset.label || "";
     node.textContent = `${label} (${total})`;
   });
+
+  document.querySelectorAll("[data-saved-address-count]").forEach((node) => {
+    if (!(node instanceof HTMLElement)) {
+      return;
+    }
+
+    node.textContent = String(total);
+  });
 }
 
-function syncMoreMenuTop() {
+function syncHeaderMenuTop() {
   const header = document.querySelector(".site-header");
   const top =
-    header instanceof HTMLElement ? Math.round(header.getBoundingClientRect().bottom + 8) : 112;
+    header instanceof HTMLElement ? Math.round(header.getBoundingClientRect().bottom + 6) : 64;
 
   document.documentElement.style.setProperty("--site-header-menu-top", `${top}px`);
 }
 
+function setMenuOpen(menu, open) {
+  if (!(menu instanceof HTMLElement)) {
+    return;
+  }
+
+  menu.dataset.open = open ? "true" : "false";
+  const toggle = menu.querySelector("[data-header-toggle]");
+
+  if (toggle instanceof HTMLElement) {
+    toggle.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+}
+
 function bindHeaderUi() {
-  const dropdowns = [...document.querySelectorAll("[data-nav-more]")].filter(
-    (node) => node instanceof HTMLDetailsElement
-  );
+  const getDesktopDropdowns = () =>
+    [...document.querySelectorAll("[data-nav-more]")].filter(
+      (node) => node instanceof HTMLDetailsElement
+    );
+
+  const getMobileMenus = () =>
+    [...document.querySelectorAll("[data-header-menu]")].filter(
+      (node) => node instanceof HTMLElement
+    );
+
+  const closeAllMenus = (exceptNode = null) => {
+    getDesktopDropdowns().forEach((dropdown) => {
+      if (dropdown !== exceptNode && dropdown.open) {
+        dropdown.open = false;
+      }
+    });
+
+    getMobileMenus().forEach((menu) => {
+      if (menu !== exceptNode && menu.dataset.open === "true") {
+        setMenuOpen(menu, false);
+      }
+    });
+  };
 
   if (!window.__usAddressToolSavedLinksBound) {
     window.__usAddressToolSavedLinksBound = true;
@@ -63,32 +104,62 @@ function bindHeaderUi() {
   if (!window.__usAddressToolHeaderNavBound) {
     window.__usAddressToolHeaderNavBound = true;
 
-    document.addEventListener("click", (event) => {
+    const handleOutsideInteraction = (event) => {
       if (!(event.target instanceof Node)) {
         return;
       }
 
-      dropdowns.forEach((dropdown) => {
-        if (dropdown.open && !dropdown.contains(event.target)) {
+      const target = event.target;
+
+      getDesktopDropdowns().forEach((dropdown) => {
+        if (dropdown.open && !dropdown.contains(target)) {
           dropdown.open = false;
         }
       });
-    });
 
-    window.addEventListener("resize", () => {
-      syncMoreMenuTop();
+      getMobileMenus().forEach((menu) => {
+        if (menu.dataset.open === "true" && !menu.contains(target)) {
+          setMenuOpen(menu, false);
+        }
+      });
+    };
 
-      if (window.innerWidth > 960) {
-        dropdowns.forEach((dropdown) => {
-          dropdown.open = false;
-        });
+    document.addEventListener("pointerdown", handleOutsideInteraction);
+    document.addEventListener("click", handleOutsideInteraction);
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") {
+        return;
+      }
+
+      const activeMenu = getMobileMenus().find((menu) => menu.dataset.open === "true");
+      closeAllMenus();
+
+      if (activeMenu) {
+        const trigger = activeMenu.querySelector("[data-header-toggle]");
+        if (trigger instanceof HTMLElement) {
+          trigger.focus();
+        }
       }
     });
 
-    window.addEventListener("scroll", syncMoreMenuTop, { passive: true });
+    window.addEventListener("resize", () => {
+      syncHeaderMenuTop();
 
-    dropdowns.forEach((dropdown) => {
-      dropdown.addEventListener("toggle", syncMoreMenuTop);
+      if (window.innerWidth > 960) {
+        closeAllMenus();
+      }
+    });
+
+    window.addEventListener("scroll", syncHeaderMenuTop, { passive: true });
+
+    getDesktopDropdowns().forEach((dropdown) => {
+      dropdown.addEventListener("toggle", () => {
+        if (dropdown.open) {
+          closeAllMenus(dropdown);
+        }
+        syncHeaderMenuTop();
+      });
 
       dropdown.querySelectorAll("a").forEach((link) => {
         link.addEventListener("click", () => {
@@ -96,9 +167,29 @@ function bindHeaderUi() {
         });
       });
     });
+
+    getMobileMenus().forEach((menu) => {
+      const toggle = menu.querySelector("[data-header-toggle]");
+
+      if (toggle instanceof HTMLElement) {
+        toggle.addEventListener("click", (event) => {
+          event.stopPropagation();
+          const willOpen = menu.dataset.open !== "true";
+          closeAllMenus(willOpen ? menu : null);
+          syncHeaderMenuTop();
+          setMenuOpen(menu, willOpen);
+        });
+      }
+
+      menu.querySelectorAll("a").forEach((link) => {
+        link.addEventListener("click", () => {
+          setMenuOpen(menu, false);
+        });
+      });
+    });
   }
 
-  syncMoreMenuTop();
+  syncHeaderMenuTop();
   updateSavedAddressLinks();
 }
 
