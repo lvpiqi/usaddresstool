@@ -96,8 +96,8 @@ const taiwanNameBank: NameBank = {
 };
 
 const singaporeNameBank: NameBank = {
-  male: ["Wei Ming", "Jun Jie", "Daniel", "Ryan", "Amir", "Arjun"],
-  female: ["Shu Ting", "Hui Min", "Rachel", "Chloe", "Nurul", "Priya"],
+  male: ["Wei Ming", "Jun Jie", "Jia Wei", "Zhi Hao", "Daniel", "Ryan", "Ethan", "Marcus"],
+  female: ["Shu Ting", "Hui Min", "Jia Yi", "Xin Yi", "Rachel", "Chloe", "Grace", "Michelle"],
   last: ["Tan", "Lim", "Lee", "Ng", "Ong", "Wong", "Goh", "Chua", "Koh", "Teo"]
 };
 
@@ -292,7 +292,8 @@ function buildJapanPhone(regionCode: string | undefined, seed: string) {
 
 function buildHongKongPhone(seed: string) {
   const random = createSeededRandom(`phone:hk:${seed}`);
-  return `+852 ${fillDigitGroup("2000", random)} ${fillDigitGroup("0000", random)}`;
+  const lead = pickRandom(["2", "3", "5", "6", "9"], random) ?? "2";
+  return `+852 ${lead}${fillDigitGroup("200", random)} ${fillDigitGroup("0000", random)}`;
 }
 
 function buildIndiaPhone(regionCode: string | undefined, seed: string) {
@@ -310,8 +311,10 @@ function buildTaiwanPhone(seed: string) {
 
 function buildSingaporePhone(seed: string) {
   const random = createSeededRandom(`phone:sg:${seed}`);
-  const lead = random() > 0.5 ? "8" : "9";
-  return `+65 ${lead}${fillDigitGroup("200", random)} ${fillDigitGroup("0000", random)}`;
+  const prefix =
+    pickRandom(["81", "82", "83", "84", "85", "86", "87", "88", "90", "91", "92", "93", "94", "96", "97", "98"], random) ??
+    "81";
+  return `+65 ${prefix}${fillDigitGroup("20", random)} ${fillDigitGroup("0000", random)}`;
 }
 
 function buildAustraliaPhone(seed: string) {
@@ -438,10 +441,13 @@ function buildFullAddress(
   switch (country.code) {
     case "HK":
       return [street, district, city].filter(Boolean).join(", ");
-    case "IN":
-      return [street, district, city, `${regionName} ${entry.postalCode}`, countryName]
+    case "IN": {
+      const uniqueDistrict =
+        district && district.toLowerCase() !== city.toLowerCase() ? district : undefined;
+      return [street, uniqueDistrict, city, `${regionName} ${entry.postalCode}`, countryName]
         .filter(Boolean)
         .join(", ");
+    }
     case "JP":
       if (locale === "en") {
         return [street, district, entry.city, `${regionName} ${entry.postalCode}`, countryName]

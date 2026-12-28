@@ -214,12 +214,25 @@ function enhanceGenerator(root) {
   let resultLang = "zhHant";
   let saved = [];
   let loading = false;
+  let cooldownUntil = 0;
+  let cooldownTimer = null;
   let recentEntryIds = [];
   let copiedFieldTimer = null;
   let copyToastTimer = null;
   let copyToastHideTimer = null;
   let activeSharePayload = null;
   let lastShareTrigger = null;
+
+  const GENERATE_COOLDOWN_MS = 1000;
+  const generatedToastByLocale = {
+    zh: "\u5730\u5740\u5df2\u751f\u6210",
+    en: "Address generated",
+    ja: "\u4f4f\u6240\u3092\u751f\u6210\u3057\u307e\u3057\u305f"
+  };
+
+  function isCoolingDown() {
+    return Date.now() < cooldownUntil;
+  }
 
   function setStatus(message = "") {
     statusLine.textContent = message;
@@ -250,7 +263,7 @@ function enhanceGenerator(root) {
       copyToastHideTimer = window.setTimeout(() => {
         copyToast.hidden = true;
       }, 220);
-    }, 1600);
+    }, 2200);
   }
 
   function markFieldCopied(activeField) {
@@ -601,7 +614,28 @@ function enhanceGenerator(root) {
   }
 
   async function generate(nextRegion = regionSelect.value, seed, mode = "generate") {
+    if (loading) {
+      return;
+    }
+
+    if (mode === "generate" && isCoolingDown()) {
+      return;
+    }
+
+    const startedAt = Date.now();
     loading = true;
+
+    if (mode === "generate") {
+      cooldownUntil = startedAt + GENERATE_COOLDOWN_MS;
+      if (cooldownTimer) {
+        window.clearTimeout(cooldownTimer);
+      }
+      cooldownTimer = window.setTimeout(() => {
+        cooldownTimer = null;
+        syncActionState();
+      }, GENERATE_COOLDOWN_MS);
+    }
+
     setStatus(labels.statusLoading);
     syncActionState();
 
@@ -618,9 +652,14 @@ function enhanceGenerator(root) {
 
       renderRecord(next);
       setStatus(mode === "load" ? labels.statusLoaded : labels.statusGenerated);
+
+      if (mode === "generate") {
+        showToast(generatedToastByLocale[locale] || labels.statusGenerated);
+      }
     } catch (error) {
       const message = error instanceof Error ? error.message : labels.statusFailed;
       setStatus(message);
+      showToast(message);
     } finally {
       loading = false;
       syncActionState();
@@ -629,16 +668,18 @@ function enhanceGenerator(root) {
 
   function syncActionState() {
     const hasCurrent = Boolean(current);
+    const cooling = isCoolingDown();
 
-    generateButton.disabled = loading;
-    generateButton.textContent = loading ? labels.statusLoading : labels.generate;
+    root.dataset.hasResult = hasCurrent ? "true" : "false";
+    generateButton.disabled = loading || cooling;
+    generateButton.textContent = labels.generate;
     copyAllButton.disabled = !hasCurrent || loading;
     saveButton.disabled = !hasCurrent || loading;
     shareButton.disabled = !hasCurrent || loading;
 
     if (mapLink instanceof HTMLAnchorElement) {
       const view = getResolvedRecord(current);
-      const mapUrl = hasCurrent && !loading ? buildGoogleMapsUrl(view) : "";
+      const mapUrl = hasCurrent ? buildGoogleMapsUrl(view) : "";
       mapLink.hidden = !mapUrl;
 
       if (mapUrl) {
@@ -700,6 +741,7 @@ function enhanceGenerator(root) {
     }
 
     setStatus(labels.statusSaved);
+    showToast(labels.statusSaved);
   }
 
   function removeSaved(id) {
@@ -717,6 +759,7 @@ function enhanceGenerator(root) {
     }
 
     setStatus(labels.statusRemoved);
+    showToast(labels.statusRemoved);
   }
 
   function exportSavedRecords() {

@@ -296,7 +296,11 @@ export function buildCompactCountryAddresses(
           return text(en, en, en);
         }
         case "india": {
-          const en = [streetVal, districtOpt, city, `${regionName.en} ${postalCode}`, options.countryLabel.en]
+          const uniqueDistrict =
+            districtOpt && districtOpt.toLowerCase() !== city.toLowerCase()
+              ? districtOpt
+              : undefined;
+          const en = [streetVal, uniqueDistrict, city, `${regionName.en} ${postalCode}`, options.countryLabel.en]
             .filter(Boolean)
             .join(", ");
           return text(en, en, en);

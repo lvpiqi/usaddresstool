@@ -601,13 +601,13 @@ export const usGeneratedAddresses = [
     },
     street: "534 East 16th Avenue",
     city: "Anchorage",
-    postalCode: "88591",
+    postalCode: "99501",
     phone: "+1 202-555-0100",
     email: "seed.us.ak.38@example.dev",
     fullAddress: {
-      zh: "Ben Boeke Ice Arena, 534 East 16th Avenue, Anchorage, AK 88591, USA",
-      en: "Ben Boeke Ice Arena, 534 East 16th Avenue, Anchorage, AK 88591, USA",
-      ja: "Ben Boeke Ice Arena, 534 East 16th Avenue, Anchorage, AK 88591, USA"
+      zh: "Ben Boeke Ice Arena, 534 East 16th Avenue, Anchorage, AK 99501, USA",
+      en: "Ben Boeke Ice Arena, 534 East 16th Avenue, Anchorage, AK 99501, USA",
+      ja: "Ben Boeke Ice Arena, 534 East 16th Avenue, Anchorage, AK 99501, USA"
     },
     latitude: 61.2045212,
     longitude: -149.87299
@@ -14225,13 +14225,13 @@ export const usGeneratedAddresses = [
     },
     street: "2700 South King Street",
     city: "Honolulu",
-    postalCode: "96926",
+    postalCode: "96826",
     phone: "+1 202-555-0100",
     email: "seed.us.hi.17@example.dev",
     fullAddress: {
-      zh: "Moiliili Post Office, 2700 South King Street, Honolulu, HI 96926, USA",
-      en: "Moiliili Post Office, 2700 South King Street, Honolulu, HI 96926, USA",
-      ja: "Moiliili Post Office, 2700 South King Street, Honolulu, HI 96926, USA"
+      zh: "Moiliili Post Office, 2700 South King Street, Honolulu, HI 96826, USA",
+      en: "Moiliili Post Office, 2700 South King Street, Honolulu, HI 96826, USA",
+      ja: "Moiliili Post Office, 2700 South King Street, Honolulu, HI 96826, USA"
     },
     latitude: 21.2914888,
     longitude: -157.8199674
@@ -14303,13 +14303,13 @@ export const usGeneratedAddresses = [
     },
     street: "Library Mott Smith Drive",
     city: "Honolulu",
-    postalCode: "98622",
+    postalCode: "96822",
     phone: "+1 202-555-0100",
     email: "seed.us.hi.12@example.dev",
     fullAddress: {
-      zh: "Public Address, Library Mott Smith Drive, Honolulu, HI 98622, USA",
-      en: "Public Address, Library Mott Smith Drive, Honolulu, HI 98622, USA",
-      ja: "Public Address, Library Mott Smith Drive, Honolulu, HI 98622, USA"
+      zh: "Public Address, Library Mott Smith Drive, Honolulu, HI 96822, USA",
+      en: "Public Address, Library Mott Smith Drive, Honolulu, HI 96822, USA",
+      ja: "Public Address, Library Mott Smith Drive, Honolulu, HI 96822, USA"
     },
     latitude: 21.3108599,
     longitude: -157.8371168
@@ -41577,13 +41577,13 @@ export const usGeneratedAddresses = [
     },
     street: "3911 4th Street Northwest",
     city: "Albuquerque",
-    postalCode: "81702",
+    postalCode: "87107",
     phone: "+1 202-555-0100",
     email: "seed.us.nm.36@example.dev",
     fullAddress: {
-      zh: "UNM Hospital North Valley Center for Family and Community Health, 3911 4th Street Northwest, Albuquerque, NM 81702, USA",
-      en: "UNM Hospital North Valley Center for Family and Community Health, 3911 4th Street Northwest, Albuquerque, NM 81702, USA",
-      ja: "UNM Hospital North Valley Center for Family and Community Health, 3911 4th Street Northwest, Albuquerque, NM 81702, USA"
+      zh: "UNM Hospital North Valley Center for Family and Community Health, 3911 4th Street Northwest, Albuquerque, NM 87107, USA",
+      en: "UNM Hospital North Valley Center for Family and Community Health, 3911 4th Street Northwest, Albuquerque, NM 87107, USA",
+      ja: "UNM Hospital North Valley Center for Family and Community Health, 3911 4th Street Northwest, Albuquerque, NM 87107, USA"
     },
     latitude: 35.1172686,
     longitude: -106.645879
@@ -56345,13 +56345,13 @@ export const usGeneratedAddresses = [
     },
     street: "635 N Main Street",
     city: "Cedar City",
-    postalCode: "83721",
+    postalCode: "84721",
     phone: "+1 202-555-0100",
     email: "seed.us.ut.03@example.dev",
     fullAddress: {
-      zh: "Frontier Homestead State Park Museum, 635 N Main Street, Cedar City, UT 83721, USA",
-      en: "Frontier Homestead State Park Museum, 635 N Main Street, Cedar City, UT 83721, USA",
-      ja: "Frontier Homestead State Park Museum, 635 N Main Street, Cedar City, UT 83721, USA"
+      zh: "Frontier Homestead State Park Museum, 635 N Main Street, Cedar City, UT 84721, USA",
+      en: "Frontier Homestead State Park Museum, 635 N Main Street, Cedar City, UT 84721, USA",
+      ja: "Frontier Homestead State Park Museum, 635 N Main Street, Cedar City, UT 84721, USA"
     },
     latitude: 37.6886193,
     longitude: -113.0625392
@@ -59959,13 +59959,13 @@ export const usGeneratedAddresses = [
     },
     street: "1693 Williston Road",
     city: "South Burlington",
-    postalCode: "04503",
+    postalCode: "05403",
     phone: "+1 202-555-0100",
     email: "seed.us.vt.37@example.dev",
     fullAddress: {
-      zh: "Green Mountain Animal Hospital, 1693 Williston Road, South Burlington, VT 04503, USA",
-      en: "Green Mountain Animal Hospital, 1693 Williston Road, South Burlington, VT 04503, USA",
-      ja: "Green Mountain Animal Hospital, 1693 Williston Road, South Burlington, VT 04503, USA"
+      zh: "Green Mountain Animal Hospital, 1693 Williston Road, South Burlington, VT 05403, USA",
+      en: "Green Mountain Animal Hospital, 1693 Williston Road, South Burlington, VT 05403, USA",
+      ja: "Green Mountain Animal Hospital, 1693 Williston Road, South Burlington, VT 05403, USA"
     },
     latitude: 44.4635277,
     longitude: -73.1578089
@@ -60037,13 +60037,13 @@ export const usGeneratedAddresses = [
     },
     street: "60 White Street",
     city: "South Burlington",
-    postalCode: "04503",
+    postalCode: "05403",
     phone: "+1 202-555-0100",
     email: "seed.us.vt.36@example.dev",
     fullAddress: {
-      zh: "United States Post Office, 60 White Street, South Burlington, VT 04503, USA",
-      en: "United States Post Office, 60 White Street, South Burlington, VT 04503, USA",
-      ja: "United States Post Office, 60 White Street, South Burlington, VT 04503, USA"
+      zh: "United States Post Office, 60 White Street, South Burlington, VT 05403, USA",
+      en: "United States Post Office, 60 White Street, South Burlington, VT 05403, USA",
+      ja: "United States Post Office, 60 White Street, South Burlington, VT 05403, USA"
     },
     latitude: 44.4682694,
     longitude: -73.1726468
@@ -60141,13 +60141,13 @@ export const usGeneratedAddresses = [
     },
     street: "312 Hurricane Lane",
     city: "Taft Corners",
-    postalCode: "15495",
+    postalCode: "05495",
     phone: "+1 202-555-0100",
     email: "seed.us.vt.05@example.dev",
     fullAddress: {
-      zh: "Department of Vermont Health Access, 312 Hurricane Lane, Taft Corners, VT 15495, USA",
-      en: "Department of Vermont Health Access, 312 Hurricane Lane, Taft Corners, VT 15495, USA",
-      ja: "Department of Vermont Health Access, 312 Hurricane Lane, Taft Corners, VT 15495, USA"
+      zh: "Department of Vermont Health Access, 312 Hurricane Lane, Taft Corners, VT 05495, USA",
+      en: "Department of Vermont Health Access, 312 Hurricane Lane, Taft Corners, VT 05495, USA",
+      ja: "Department of Vermont Health Access, 312 Hurricane Lane, Taft Corners, VT 05495, USA"
     },
     latitude: 44.4358877,
     longitude: -73.1091603

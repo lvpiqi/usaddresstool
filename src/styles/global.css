@@ -22,6 +22,7 @@
 
 html {
   scroll-behavior: smooth;
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -586,8 +587,10 @@ select {
 
 .copy-toast {
   position: fixed;
-  left: 50%;
-  bottom: 24px;
+  top: 76px;
+  right: 20px;
+  left: auto;
+  bottom: auto;
   z-index: 90;
   display: inline-flex;
   align-items: center;
@@ -595,12 +598,14 @@ select {
   width: fit-content;
   min-width: 0;
   max-width: calc(100vw - 32px);
-  padding: 14px 18px;
-  border-radius: 14px;
-  background: linear-gradient(180deg, #18b66e 0%, #12a861 100%);
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #059669;
   color: #fff;
-  box-shadow: 0 18px 42px rgba(18, 168, 97, 0.32);
-  transform: translate(-50%, 16px);
+  font-size: 0.9rem;
+  font-weight: 600;
+  box-shadow: 0 14px 32px rgba(5, 150, 105, 0.28);
+  transform: translateY(-10px);
   opacity: 0;
   pointer-events: none;
   transition:
@@ -610,7 +615,7 @@ select {
 
 .copy-toast--visible {
   opacity: 1;
-  transform: translate(-50%, 0);
+  transform: translateY(0);
 }
 
 .copy-toast__icon {
@@ -1087,7 +1092,6 @@ select {
   border-radius: 999px;
 }
 
-.generator-card--compact .generator-result__quick .button:disabled,
 .generator-card--compact .generator-result__quick .button[hidden] {
   display: none;
 }
@@ -2268,11 +2272,19 @@ body.share-modal-open {
   }
 
   .copy-toast {
-    bottom: 18px;
+    top: 68px;
+    left: 50%;
+    right: auto;
+    bottom: auto;
     width: fit-content;
     min-width: 0;
-    padding: 13px 16px;
+    padding: 11px 16px;
     border-radius: 12px;
+    transform: translate(-50%, -10px);
+  }
+
+  .copy-toast--visible {
+    transform: translate(-50%, 0);
   }
 
   .share-modal__dialog {
@@ -2658,6 +2670,7 @@ body {
 }
 
 .generator-card--compact .generator-result__header {
+  min-height: 44px;
   padding-bottom: 10px;
   margin-bottom: 0;
   border-bottom: 0;
@@ -2715,8 +2728,14 @@ body {
   min-height: 0;
 }
 
-.generator-card--compact .generator-result__quick:not(:has(.button:not(:disabled))) {
+.generator-card--compact:not([data-has-result="true"]) .generator-result__quick,
+.generator-card--compact:not([data-has-result="true"]) .generator-result__footer {
   display: none;
+}
+
+.generator-card--compact .generator-actions--toolbar .button:disabled {
+  opacity: 0.72;
+  cursor: wait;
 }
 
 .generator-card--compact .generator-result__quick .button {
@@ -2757,12 +2776,15 @@ body {
 }
 
 .generator-card--compact .status-line {
-  margin: 0 0 10px;
-  font-size: 0.84rem;
-}
-
-.generator-card--compact .status-line:empty {
-  display: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .generator-card--compact .generator-empty-note {
