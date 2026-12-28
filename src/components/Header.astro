@@ -39,6 +39,11 @@ const {
 const currentLocaleMeta = localeMeta[locale];
 const moreMenuId = `mobile-more-menu-${locale}`;
 const langMenuId = `header-lang-menu-${locale}`;
+const themeToggleLabel = ({
+  zh: "\u5207\u6362\u6df1\u8272\u6216\u6d45\u8272\u6a21\u5f0f",
+  en: "Toggle dark or light mode",
+  ja: "\u30c0\u30fc\u30af\u30e2\u30fc\u30c9\u5207\u66ff"
+} as const)[locale];
 ---
 
 <header class="site-header">
@@ -122,6 +127,41 @@ const langMenuId = `header-lang-menu-${locale}`;
     </nav>
 
     <div class="site-header__actions">
+      <button
+        type="button"
+        class="site-mobile-btn site-theme-toggle"
+        data-theme-toggle
+        aria-label={themeToggleLabel}
+        title={themeToggleLabel}
+        aria-pressed="false"
+      >
+        <svg
+          class="site-theme-toggle__icon site-theme-toggle__icon--sun"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+        <svg
+          class="site-theme-toggle__icon site-theme-toggle__icon--moon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+      </button>
+
       <div
         class="site-lang-switcher"
         data-header-menu="lang"

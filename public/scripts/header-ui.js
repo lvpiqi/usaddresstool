@@ -1,4 +1,69 @@
 const SAVED_EVENT = "us-address-tool:saved-change";
+const THEME_STORAGE_KEY = "us-address-tool:theme";
+
+function getSystemPrefersDark() {
+  return Boolean(
+    window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+  );
+}
+
+function getStoredTheme() {
+  const storage = getBrowserStorage();
+  if (!storage) return null;
+  try {
+    const val = storage.getItem(THEME_STORAGE_KEY);
+    return val === "dark" || val === "light" ? val : null;
+  } catch {
+    return null;
+  }
+}
+
+function applyTheme(theme) {
+  const resolved = theme === "dark" ? "dark" : "light";
+  document.documentElement.dataset.theme = resolved;
+  document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
+    if (btn instanceof HTMLButtonElement) {
+      btn.setAttribute("aria-pressed", String(resolved === "dark"));
+    }
+  });
+}
+
+function bindThemeToggle() {
+  const initial = getStoredTheme() ?? (getSystemPrefersDark() ? "dark" : "light");
+  applyTheme(initial);
+
+  if (window.__usAddressToolThemeBound) {
+    return;
+  }
+  window.__usAddressToolThemeBound = true;
+
+  document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
+    if (!(btn instanceof HTMLButtonElement)) return;
+    btn.addEventListener("click", () => {
+      const current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+      const next = current === "dark" ? "light" : "dark";
+      const storage = getBrowserStorage();
+      if (storage) {
+        try {
+          storage.setItem(THEME_STORAGE_KEY, next);
+        } catch {}
+      }
+      applyTheme(next);
+    });
+  });
+
+  if (window.matchMedia) {
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const onSystemChange = (event) => {
+      if (!getStoredTheme()) {
+        applyTheme(event.matches ? "dark" : "light");
+      }
+    };
+    if (typeof mq.addEventListener === "function") {
+      mq.addEventListener("change", onSystemChange);
+    }
+  }
+}
 
 function getBrowserStorage() {
   try {
@@ -191,6 +256,7 @@ function bindHeaderUi() {
 
   syncHeaderMenuTop();
   updateSavedAddressLinks();
+  bindThemeToggle();
 }
 
 if (document.readyState === "loading") {
