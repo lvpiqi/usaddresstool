@@ -21,7 +21,6 @@
 }
 
 html {
-  scroll-behavior: smooth;
   scrollbar-gutter: stable;
 }
 
@@ -2678,8 +2677,8 @@ body {
 }
 
 .generator-card--compact .generator-result__header h3 {
-  font-size: 1.15rem;
-  font-weight: 800;
+  font-size: 1.06rem;
+  font-weight: 400;
   color: var(--text);
 }
 
@@ -2688,39 +2687,6 @@ body {
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
-}
-
-.result-lang-switch {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px;
-  border-radius: 10px;
-  background: #f1f5f9;
-  border: 1px solid var(--surface-border);
-  gap: 2px;
-}
-
-.result-lang-switch__btn {
-  border: 0;
-  border-radius: 7px;
-  padding: 4px 10px;
-  background: transparent;
-  color: #475569;
-  font-size: 0.78rem;
-  font-weight: 600;
-  line-height: 1.25;
-  cursor: pointer;
-  transition: background 140ms ease, color 140ms ease, box-shadow 140ms ease;
-}
-
-.result-lang-switch__btn:hover {
-  color: var(--text);
-}
-
-.result-lang-switch__btn[data-active="true"] {
-  background: var(--primary);
-  color: #ffffff;
-  box-shadow: 0 1px 4px rgba(15, 118, 110, 0.24);
 }
 
 .generator-card--compact .generator-result__quick {
@@ -2735,44 +2701,52 @@ body {
 
 .generator-card--compact .generator-actions--toolbar .button:disabled {
   opacity: 0.72;
-  cursor: wait;
+  cursor: default;
 }
 
 .generator-card--compact .generator-result__quick .button {
-  padding: 8px 14px;
+  height: 36px;
+  padding: 0 13px;
   border-radius: 10px;
   font-size: 0.84rem;
   font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
 }
 
-.generator-card--compact .generator-result__quick .button--ghost {
+.generator-card--compact .generator-result__quick .button--tool {
   background: #ffffff;
   color: var(--text);
   border: 1px solid #cbd5e1;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
 }
 
-.generator-card--compact .generator-result__quick .button--ghost:hover {
-  background: #f1f5f9;
+.generator-card--compact .generator-result__quick .button--tool svg {
+  width: 14px;
+  height: 14px;
+  color: var(--primary);
+  flex-shrink: 0;
 }
 
-.button--share {
-  background: var(--accent);
-  color: #ffffff;
+.generator-card--compact .generator-result__quick .button--tool:hover:not(:disabled) {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+  transform: none;
 }
 
-.button--share:hover {
-  background: #0369a1;
+.generator-card--compact .generator-result__quick .button--lang-toggle {
+  background: #f0fdfa;
+  border-color: #99f6e4;
+  color: var(--primary);
 }
 
-.button--save,
-.button--map {
-  background: var(--success);
-  color: #ffffff;
-}
-
-.button--save:hover,
-.button--map:hover {
-  background: #047857;
+.generator-card--compact .generator-result__quick .button--lang-toggle:hover:not(:disabled) {
+  background: #ccfbf1;
+  border-color: var(--primary);
 }
 
 .generator-card--compact .status-line {
@@ -2881,12 +2855,23 @@ body {
 .button--map {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  padding: 9px 16px;
+  height: 36px;
+  padding: 0 14px;
   border-radius: 10px;
-  font-size: 0.86rem;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: var(--text);
+  font-size: 0.84rem;
   font-weight: 600;
-  box-shadow: 0 2px 8px rgba(5, 150, 105, 0.22);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+.button--map:hover {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
 .button--map[hidden] {
@@ -2894,8 +2879,9 @@ body {
 }
 
 .button--map svg {
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
+  color: var(--primary);
 }
 
 /* Saved panel cleanly attached at bottom of main card */
@@ -3022,12 +3008,18 @@ body {
   .generator-result__quick {
     display: grid;
     grid-template-columns: 1.4fr 0.8fr 0.8fr;
-    gap: 6px;
+    gap: 8px;
+  }
+
+  .generator-result__quick[data-has-lang-toggle="true"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
   }
 
   .generator-card--compact .generator-result__quick .button {
-    padding: 8px 8px;
-    font-size: 0.8rem;
+    height: 38px;
+    padding: 0 10px;
+    font-size: 0.82rem;
     white-space: nowrap;
   }
 

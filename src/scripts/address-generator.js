@@ -64,7 +64,7 @@ function buildGoogleMapsUrl(record) {
     return "";
   }
 
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+  return `https://maps.google.com/?q=${encodeURIComponent(query)}`;
 }
 
 async function copyToClipboard(value) {
@@ -140,7 +140,8 @@ function enhanceGenerator(root) {
   const mapLink = root.querySelector("[data-map-link]");
   const exportButton = root.querySelector("[data-export-saved]");
   const exportJsonButton = root.querySelector("[data-export-json]");
-  const resultLangButtons = Array.from(root.querySelectorAll("[data-result-lang]"));
+  const resultLangToggle = root.querySelector("[data-result-lang-toggle]");
+  const resultLangLabel = root.querySelector("[data-result-lang-label]");
   const statusLine = root.querySelector("[data-status-line]");
   const emptyNote = root.querySelector("[data-empty-note]");
   const copyToast = root.querySelector("[data-copy-toast]");
@@ -200,6 +201,7 @@ function enhanceGenerator(root) {
     profile,
     defaultRegionCode,
     labels,
+    resultLangUi,
     storageKey,
     emptyHint,
     savedUi,
@@ -211,7 +213,7 @@ function enhanceGenerator(root) {
     .filter(Boolean);
 
   let current = null;
-  let resultLang = "zhHant";
+  let resultLang = "native";
   let saved = [];
   let loading = false;
   let cooldownUntil = 0;
@@ -322,11 +324,15 @@ function enhanceGenerator(root) {
   }
 
   function syncResultLangButtons() {
-    resultLangButtons.forEach((btn) => {
-      if (btn instanceof HTMLButtonElement) {
-        btn.dataset.active = String(btn.dataset.resultLang === resultLang);
-      }
-    });
+    if (!(resultLangToggle instanceof HTMLButtonElement)) {
+      return;
+    }
+    const isEn = resultLang === "en";
+    resultLangToggle.setAttribute("aria-pressed", String(isEn));
+    resultLangToggle.dataset.active = String(isEn);
+    if (resultLangLabel instanceof HTMLElement && resultLangUi) {
+      resultLangLabel.textContent = isEn ? resultLangUi.toNative : resultLangUi.toEn;
+    }
   }
 
   function renderRecord(record) {
@@ -385,7 +391,7 @@ function enhanceGenerator(root) {
   }
 
   function formatSavedDisplayName(record) {
-    if (/[\u4e00-\u9fff]/.test(`${record.lastName}${record.firstName}`)) {
+    if (/[\u3040-\u30ff\u4e00-\u9fff]/.test(`${record.lastName}${record.firstName}`)) {
       return `${record.lastName}${record.firstName}`;
     }
 
@@ -676,6 +682,9 @@ function enhanceGenerator(root) {
     copyAllButton.disabled = !hasCurrent || loading;
     saveButton.disabled = !hasCurrent || loading;
     shareButton.disabled = !hasCurrent || loading;
+    if (resultLangToggle instanceof HTMLButtonElement) {
+      resultLangToggle.disabled = !hasCurrent || loading;
+    }
 
     if (mapLink instanceof HTMLAnchorElement) {
       const view = getResolvedRecord(current);
@@ -877,19 +886,15 @@ function enhanceGenerator(root) {
     void copyCurrentValue(view?.fullAddress || "");
   });
 
-  resultLangButtons.forEach((btn) => {
-    if (!(btn instanceof HTMLButtonElement)) {
-      return;
-    }
-    btn.addEventListener("click", () => {
-      const nextLang = btn.dataset.resultLang;
-      if (!nextLang || nextLang === resultLang) {
+  if (resultLangToggle instanceof HTMLButtonElement) {
+    resultLangToggle.addEventListener("click", () => {
+      if (!current || loading) {
         return;
       }
-      resultLang = nextLang;
+      resultLang = resultLang === "en" ? "native" : "en";
       renderRecord(current);
     });
-  });
+  }
 
   saveButton.addEventListener("click", saveCurrent);
   exportButton.addEventListener("click", exportSavedRecords);

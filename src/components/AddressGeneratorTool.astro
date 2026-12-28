@@ -192,6 +192,58 @@ const mapLinkLabelByLocale: Record<Locale, string> = {
   ja: "\u5730\u56f3\u3067\u78ba\u8a8d"
 };
 
+const supportsResultLangToggle = ["hk", "tw", "jp"].includes(countrySlug);
+
+const resultLangUi =
+  countrySlug === "jp"
+    ? ({
+        zh: { toEn: "\u5207\u6362\u82f1\u6587", toNative: "\u5207\u6362\u65e5\u6587" },
+        en: { toEn: "English", toNative: "Japanese" },
+        ja: { toEn: "\u82f1\u8a9e\u306b\u5207\u66ff", toNative: "\u65e5\u672c\u8a9e\u306b\u5207\u66ff" }
+      } as const)[locale]
+    : ({
+        zh: { toEn: "\u5207\u6362\u82f1\u6587", toNative: "\u5207\u6362\u7e41\u9ad4" },
+        en: { toEn: "English", toNative: "Chinese" },
+        ja: { toEn: "\u82f1\u8a9e\u306b\u5207\u66ff", toNative: "\u7e41\u4f53\u5b57\u306b\u5207\u66ff" }
+      } as const)[locale];
+
+function buildResultHeading(): string {
+  const country = getCountryBySlug(countrySlug);
+  const countryName = country?.name[locale]?.trim() || "";
+
+  if (profile === "tax-free") {
+    const matchedRegion = selectedDefaultRegionCode
+      ? regions.find((r) => r.code === selectedDefaultRegionCode)?.label?.split(/\s*\(/)[0]?.trim()
+      : "";
+
+    if (locale === "zh") {
+      return matchedRegion
+        ? `\u5728\u7ebf\u751f\u6210\u7f8e\u56fd${matchedRegion}\u771f\u5b9e\u5730\u5740`
+        : "\u5728\u7ebf\u751f\u6210\u7f8e\u56fd\u514d\u7a0e\u5dde\u771f\u5b9e\u5730\u5740";
+    }
+    if (locale === "ja") {
+      return matchedRegion
+        ? `\u30aa\u30f3\u30e9\u30a4\u30f3${matchedRegion}\u4f4f\u6240\u751f\u6210`
+        : "\u30aa\u30f3\u30e9\u30a4\u30f3\u30a2\u30e1\u30ea\u30ab\u514d\u7a0e\u5dde\u4f4f\u6240";
+    }
+    return matchedRegion ? `Online ${matchedRegion} Address` : "Online US Tax-Free Address";
+  }
+
+  if (!countryName) {
+    return labels.resultTitle;
+  }
+
+  if (locale === "zh") {
+    return `\u5728\u7ebf\u751f\u6210${countryName}\u771f\u5b9e\u5730\u5740`;
+  }
+  if (locale === "ja") {
+    return `\u30aa\u30f3\u30e9\u30a4\u30f3${countryName}\u4f4f\u6240\u751f\u6210`;
+  }
+  return `Online ${countryName} Address`;
+}
+
+const resultHeading = buildResultHeading();
+
 const shareUiByLocale = {
   zh: {
     title: "\u5206\u4eab",
@@ -246,6 +298,7 @@ const configJson = JSON.stringify({
   storageKey,
   emptyHint,
   labels,
+  resultLangUi,
   savedUi: savedUiByLocale[locale],
   shareUi: shareUiByLocale[locale]
 }).replace(/</g, "\\u003c");
@@ -346,37 +399,68 @@ const configJson = JSON.stringify({
   <div class="generator-result">
     <div class="generator-result__header generator-result__header--simple">
       <div class="generator-result__title-group">
-        <h3>{labels.resultTitle}</h3>
-        {countrySlug === "hk" || countrySlug === "tw" ? (
-          <div class="result-lang-switch" data-result-lang-switch role="group" aria-label="Address language">
-            <button
-              class="result-lang-switch__btn"
-              data-result-lang="zhHant"
-              data-active="true"
-              type="button"
-            >
-              繁體
-            </button>
-            <button
-              class="result-lang-switch__btn"
-              data-result-lang="en"
-              data-active="false"
-              type="button"
-            >
-              English
-            </button>
-          </div>
-        ) : null}
+        <h3>{resultHeading}</h3>
       </div>
-      <div class="generator-result__quick">
-        <button class="button button--ghost" data-copy-all disabled type="button">
-          {labels.copyAll}
+      <div
+        class="generator-result__quick"
+        data-has-lang-toggle={supportsResultLangToggle ? "true" : "false"}
+      >
+        {supportsResultLangToggle ? (
+          <button
+            class="button button--tool button--lang-toggle"
+            data-result-lang-toggle
+            aria-pressed="false"
+            disabled
+            type="button"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path
+                d="m17 2 4 4-4 4M3 6h18M7 22l-4-4 4-4M21 18H3"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+              ></path>
+            </svg>
+            <span data-result-lang-label>{resultLangUi.toEn}</span>
+          </button>
+        ) : null}
+        <button class="button button--tool" data-copy-all disabled type="button">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <rect x="9" y="9" width="13" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"></rect>
+            <path
+              d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+            ></path>
+          </svg>
+          <span>{labels.copyAll}</span>
         </button>
-        <button class="button button--share" data-share-button disabled type="button">
-          {labels.share}
+        <button class="button button--tool" data-share-button disabled type="button">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <circle cx="18" cy="5" r="3" fill="none" stroke="currentColor" stroke-width="2"></circle>
+            <circle cx="6" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"></circle>
+            <circle cx="18" cy="19" r="3" fill="none" stroke="currentColor" stroke-width="2"></circle>
+            <path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" fill="none" stroke="currentColor" stroke-width="2"></path>
+          </svg>
+          <span>{labels.share}</span>
         </button>
-        <button class="button button--save" data-save-button disabled type="button">
-          {labels.save}
+        <button class="button button--tool" data-save-button disabled type="button">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path
+              d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+            ></path>
+          </svg>
+          <span>{labels.save}</span>
         </button>
       </div>
     </div>

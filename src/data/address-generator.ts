@@ -37,7 +37,7 @@ export interface GeneratedAddressRecord {
   latitude: number;
   longitude: number;
   displayVariants?: Record<
-    "zhHant" | "en",
+    "native" | "en",
     {
       lastName: string;
       firstName: string;
@@ -78,9 +78,20 @@ const hongKongNameBank: NameBank = {
 };
 
 const japaneseNameBank: NameBank = {
-  male: ["Haruto", "Sota", "Yuma", "Ren", "Kaito", "Daiki"],
-  female: ["Yui", "Aoi", "Hina", "Mio", "Rin", "Sakura"],
-  last: ["Sato", "Suzuki", "Takahashi", "Tanaka", "Ito", "Yamamoto"]
+  male: ["Haruto", "Sota", "Yuma", "Ren", "Kaito", "Daiki", "Minato", "Riku"],
+  female: ["Yui", "Aoi", "Hina", "Mio", "Rin", "Sakura", "Hinata", "Mei"],
+  last: [
+    "Sato",
+    "Suzuki",
+    "Takahashi",
+    "Tanaka",
+    "Ito",
+    "Yamamoto",
+    "Watanabe",
+    "Nakamura",
+    "Kobayashi",
+    "Kato"
+  ]
 };
 
 const indianNameBank: NameBank = {
@@ -585,8 +596,9 @@ export function generateAddress({
     "Oi Kwan": "靄君"
   };
 
-  if (country.code === "HK" || country.code === "TW") {
+  if (country.code === "HK" || country.code === "TW" || country.code === "JP") {
     const isTw = country.code === "TW";
+    const isJp = country.code === "JP";
     const twRegionZhHantMap: Record<string, string> = {
       TPE: "臺北市",
       NWT: "新北市",
@@ -594,6 +606,16 @@ export function generateAddress({
       KHH: "高雄市",
       TAO: "桃園市",
       TNN: "臺南市"
+    };
+    const jpRegionJaMap: Record<string, string> = {
+      TOKYO: "東京都",
+      KANAGAWA: "神奈川県",
+      AICHI: "愛知県",
+      OSAKA: "大阪府",
+      KYOTO: "京都府",
+      HYOGO: "兵庫県",
+      HOKKAIDO: "北海道",
+      FUKUOKA: "福岡県"
     };
     const twNameZhHantMap: Record<string, string> = {
       Chen: "陳",
@@ -619,27 +641,59 @@ export function generateAddress({
       "Pei-Shan": "佩珊",
       "Yu-Hsuan": "宇軒"
     };
-    const regionMap = isTw ? twRegionZhHantMap : hkRegionZhHantMap;
-    const nameMap = isTw ? twNameZhHantMap : hkNameZhHantMap;
-    const streetZh = getLocalizedField(entry.street, entry.streetLocalized, "zh");
+    const jpNameJaMap: Record<string, string> = {
+      Sato: "佐藤",
+      Suzuki: "鈴木",
+      Takahashi: "高橋",
+      Tanaka: "田中",
+      Ito: "伊藤",
+      Yamamoto: "山本",
+      Watanabe: "渡辺",
+      Nakamura: "中村",
+      Kobayashi: "小林",
+      Kato: "加藤",
+      Haruto: "陽翔",
+      Sota: "颯太",
+      Yuma: "悠真",
+      Ren: "蓮",
+      Kaito: "海斗",
+      Daiki: "大輝",
+      Minato: "湊",
+      Riku: "陸",
+      Yui: "結衣",
+      Aoi: "葵",
+      Hina: "陽菜",
+      Mio: "澪",
+      Rin: "凛",
+      Sakura: "さくら",
+      Hinata: "ひなた",
+      Mei: "芽依"
+    };
+    const regionMap = isJp ? jpRegionJaMap : isTw ? twRegionZhHantMap : hkRegionZhHantMap;
+    const nameMap = isJp ? jpNameJaMap : isTw ? twNameZhHantMap : hkNameZhHantMap;
+    const nativeLocale: Locale = isJp ? "ja" : "zh";
+    const streetNative = getLocalizedField(entry.street, entry.streetLocalized, nativeLocale);
     const streetEn = getLocalizedField(entry.street, entry.streetLocalized, "en");
-    const cityZh = getLocalizedField(entry.city, entry.cityLocalized, "zh");
+    const cityNative = getLocalizedField(entry.city, entry.cityLocalized, nativeLocale);
     const cityEn = getLocalizedField(entry.city, entry.cityLocalized, "en");
-    const regionZh = regionMap[entry.regionCode] ?? regionName;
+    const regionNative = regionMap[entry.regionCode] ?? regionName;
     const regionEn = getRuntimeRegionName(country, entry.regionCode, "en", profile);
-    const fullZh =
-      entry.fullAddress.zh ||
-      (isTw
-        ? `${entry.postalCode} ${regionZh}${cityZh}${streetZh}`
-        : `${regionZh}${cityZh}${streetZh}`);
+    const fullNative = isJp
+      ? `〒${entry.postalCode} ${regionNative}${cityNative}${streetNative}`
+      : entry.fullAddress.zh ||
+        (isTw
+          ? `${entry.postalCode} ${regionNative}${cityNative}${streetNative}`
+          : `${regionNative}${cityNative}${streetNative}`);
     const fullEn =
       entry.fullAddress.en ||
-      (isTw
-        ? [streetEn, cityEn, `${regionEn} ${entry.postalCode}`, "Taiwan"].filter(Boolean).join(", ")
-        : [streetEn, cityEn, regionEn, "Hong Kong"].filter(Boolean).join(", "));
-    const lastNameZh = nameMap[lastName] ?? lastName;
-    const firstNameZh = nameMap[firstName] ?? firstName;
-    const genderZh = gender === "female" ? "女" : "男";
+      (isJp
+        ? [streetEn, cityEn, `${regionEn} ${entry.postalCode}`, "Japan"].filter(Boolean).join(", ")
+        : isTw
+          ? [streetEn, cityEn, `${regionEn} ${entry.postalCode}`, "Taiwan"].filter(Boolean).join(", ")
+          : [streetEn, cityEn, regionEn, "Hong Kong"].filter(Boolean).join(", "));
+    const lastNameNative = nameMap[lastName] ?? lastName;
+    const firstNameNative = nameMap[firstName] ?? firstName;
+    const genderNative = gender === "female" ? "女" : "男";
     const genderEn = gender === "female" ? "Female" : "Male";
 
     return {
@@ -649,29 +703,29 @@ export function generateAddress({
       countryCode: country.code,
       countryName: country.name[resultLocale],
       regionCode: entry.regionCode,
-      regionName: regionZh,
-      lastName: lastNameZh,
-      firstName: firstNameZh,
+      regionName: regionNative,
+      lastName: lastNameNative,
+      firstName: firstNameNative,
       gender,
       phone,
       email: buildEmail(firstName, lastName, country.slug, resolvedSeed),
-      street: streetZh,
-      city: cityZh,
-      district: cityZh,
-      stateFullName: regionZh,
+      street: streetNative,
+      city: cityNative,
+      district: cityNative,
+      stateFullName: regionNative,
       postalCode: entry.postalCode,
-      fullAddress: fullZh,
+      fullAddress: fullNative,
       latitude: entry.latitude,
       longitude: entry.longitude,
       displayVariants: {
-        zhHant: {
-          lastName: lastNameZh,
-          firstName: firstNameZh,
-          genderLabel: genderZh,
-          street: streetZh,
-          city: cityZh,
-          stateFullName: regionZh,
-          fullAddress: fullZh
+        native: {
+          lastName: lastNameNative,
+          firstName: firstNameNative,
+          genderLabel: genderNative,
+          street: streetNative,
+          city: cityNative,
+          stateFullName: regionNative,
+          fullAddress: fullNative
         },
         en: {
           lastName,
