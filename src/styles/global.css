@@ -3809,6 +3809,8 @@ body {
 :root[data-theme="dark"] .generator-card--compact .generator-hero-split,
 :root[data-theme="dark"] .generator-card--compact .generator-result,
 :root[data-theme="dark"] .generator-card--compact .saved-panel,
+:root[data-theme="dark"] .article-page__inner,
+:root[data-theme="dark"] .status-card,
 :root[data-theme="dark"] .stat-card,
 :root[data-theme="dark"] .feature-card,
 :root[data-theme="dark"] .content-card,
@@ -3821,6 +3823,35 @@ body {
   border-color: #243247;
   color: var(--text);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+}
+
+:root[data-theme="dark"] .article-page__inner .link-card,
+:root[data-theme="dark"] .address-sample,
+:root[data-theme="dark"] .saved-table,
+:root[data-theme="dark"] .pill-list li,
+:root[data-theme="dark"] .country-chip,
+:root[data-theme="dark"] .hero-region-list span {
+  background: #0f172a;
+  border-color: #243247;
+  color: #e2e8f0;
+  box-shadow: none;
+}
+
+:root[data-theme="dark"] .article-page__inner .link-card:hover,
+:root[data-theme="dark"] .country-chip:hover {
+  background: #132236;
+  border-color: rgba(20, 184, 166, 0.45);
+  color: #2dd4bf;
+}
+
+:root[data-theme="dark"] .saved-table__head {
+  background: #1b283d;
+  color: #94a3b8;
+  border-bottom: 1px solid #243247;
+}
+
+:root[data-theme="dark"] .status-code {
+  color: rgba(45, 212, 191, 0.2);
 }
 
 :root[data-theme="dark"] .generator-card--compact .generator-hero-split {
@@ -3851,6 +3882,11 @@ body {
 
 :root[data-theme="dark"] .generator-toolbar__hint,
 :root[data-theme="dark"] .section-copy,
+:root[data-theme="dark"] .article-section p,
+:root[data-theme="dark"] .article-section li,
+:root[data-theme="dark"] .article-meta,
+:root[data-theme="dark"] .legal-meta,
+:root[data-theme="dark"] .status-note,
 :root[data-theme="dark"] .prose-card p,
 :root[data-theme="dark"] .prose-card li,
 :root[data-theme="dark"] .faq-item p,
@@ -3984,12 +4020,30 @@ body {
   color: #f1f5f9;
 }
 
+:root[data-theme="dark"] .share-modal__header {
+  border-bottom-color: #243247;
+}
+
+:root[data-theme="dark"] .share-modal__close {
+  color: #94a3b8;
+}
+
+:root[data-theme="dark"] .share-modal__close:hover {
+  background: #1e293b;
+  color: #f1f5f9;
+}
+
 :root[data-theme="dark"] .link-card:hover {
   border-color: rgba(20, 184, 166, 0.45);
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38);
 }
 
-:root[data-theme="dark"] .eyebrow,
+:root[data-theme="dark"] .eyebrow {
+  background: transparent;
+  border: 0;
+  color: #2dd4bf;
+}
+
 :root[data-theme="dark"] .badge,
 :root[data-theme="dark"] .tag {
   background: rgba(20, 184, 166, 0.14);
