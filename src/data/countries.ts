@@ -804,7 +804,7 @@ const countries: CountryRecord[] = [
     ],
     regions: twGeneratedRegions,
     addresses: twGeneratedAddresses,
-    relatedPosts: ["zip-vs-postal-code", "why-real-address-data"]
+    relatedPosts: ["taiwan-address-format-guide", "zip-vs-postal-code"]
   },
   {
     code: "SG",
@@ -885,7 +885,7 @@ const countries: CountryRecord[] = [
     ],
     regions: sgGeneratedRegions,
     addresses: sgGeneratedAddresses,
-    relatedPosts: ["zip-vs-postal-code", "why-real-address-data"]
+    relatedPosts: ["singapore-address-format-guide", "zip-vs-postal-code"]
   },
   {
     code: "AU",
@@ -966,7 +966,7 @@ const countries: CountryRecord[] = [
     ],
     regions: auGeneratedRegions,
     addresses: auGeneratedAddresses,
-    relatedPosts: ["zip-vs-postal-code", "why-real-address-data"]
+    relatedPosts: ["australia-address-format-guide", "zip-vs-postal-code"]
   },
   {
     code: "DE",
@@ -1047,7 +1047,7 @@ const countries: CountryRecord[] = [
     ],
     regions: deGeneratedRegions,
     addresses: deGeneratedAddresses,
-    relatedPosts: ["zip-vs-postal-code", "why-real-address-data"]
+    relatedPosts: ["germany-address-format-guide", "zip-vs-postal-code"]
   }
 ];
 

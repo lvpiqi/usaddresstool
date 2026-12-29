@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" role="img" aria-label="德国地址门牌号后置与 5 位 PLZ 邮编前置结构对比图">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#132236"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0d9488"/>
+      <stop offset="100%" stop-color="#14b8a6"/>
+    </linearGradient>
+  </defs>
+  <rect width="760" height="420" rx="16" fill="url(#bg)"/>
+  <rect x="1" y="1" width="758" height="418" rx="15" fill="none" stroke="#243247" stroke-width="1.5"/>
+
+  <rect x="28" y="24" width="136" height="24" rx="12" fill="#14b8a6" fill-opacity="0.16"/>
+  <text x="96" y="40" text-anchor="middle" fill="#2dd4bf" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" font-weight="700">GERMANY · 格式对比</text>
+  <text x="178" y="41" fill="#f1f5f9" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="700">德国地址（门牌后置 · PLZ 前置）vs 英语国家顺序对照</text>
+
+  <!-- Left: Germany -->
+  <rect x="28" y="68" width="342" height="196" rx="12" fill="#162032" stroke="#14b8a6" stroke-opacity="0.55" stroke-width="1.4"/>
+  <text x="46" y="94" fill="#2dd4bf" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="13.5" font-weight="700">德国标准写法（Deutsche Post / DIN 5008）</text>
+  <rect x="46" y="108" width="306" height="54" rx="8" fill="#0f172a" stroke="#1e293b"/>
+  <text x="60" y="130" fill="#f8fafc" font-family="Consolas, monospace" font-size="13.5" font-weight="700">Stresemannstraße <tspan fill="#5eead4">349</tspan></text>
+  <text x="60" y="150" fill="#f8fafc" font-family="Consolas, monospace" font-size="13.5" font-weight="700"><tspan fill="#38bdf8">22761</tspan> Hamburg, Germany</text>
+
+  <text x="46" y="186" fill="#cbd5e1" font-family="Segoe UI, PingFang SC, sans-serif" font-size="12">• <tspan fill="#5eead4" font-weight="700">门牌号后置</tspan>：街道名在前，门牌号紧跟其后</text>
+  <text x="46" y="209" fill="#cbd5e1" font-family="Segoe UI, PingFang SC, sans-serif" font-size="12">• <tspan fill="#38bdf8" font-weight="700">5 位 PLZ 前置</tspan>：邮编写在城市名之前，中间空格</text>
+  <text x="46" y="232" fill="#cbd5e1" font-family="Segoe UI, PingFang SC, sans-serif" font-size="12">• <tspan fill="#cbd5e1" font-weight="700">通常不写州名</tspan>：德国邮寄不强制写联邦州名</text>
+  <text x="46" y="252" fill="#94a3b8" font-family="Segoe UI, PingFang SC, sans-serif" font-size="11.5">注：东部地区 0 开头 PLZ（如 01067 德累斯顿）须留 0</text>
+
+  <!-- Right: English Countries -->
+  <rect x="390" y="68" width="342" height="196" rx="12" fill="#162032" stroke="#263850" stroke-width="1.2"/>
+  <text x="408" y="94" fill="#94a3b8" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="13.5" font-weight="700">对照：美 / 英 / 澳英语国家顺序</text>
+  <rect x="408" y="108" width="306" height="54" rx="8" fill="#0f172a" stroke="#1e293b"/>
+  <text x="422" y="130" fill="#cbd5e1" font-family="Consolas, monospace" font-size="13.5" font-weight="700"><tspan fill="#94a3b8">349</tspan> Stresemann Street</text>
+  <text x="422" y="150" fill="#94a3b8" font-family="Consolas, monospace" font-size="13.5" font-weight="700">City, State <tspan fill="#94a3b8">10001</tspan></text>
+
+  <text x="408" y="186" fill="#94a3b8" font-family="Segoe UI, PingFang SC, sans-serif" font-size="12">• 门牌号前置：数字写在街道名最前面</text>
+  <text x="408" y="209" fill="#94a3b8" font-family="Segoe UI, PingFang SC, sans-serif" font-size="12">• 邮编后置：邮编写在城市 / 州名最后面</text>
+  <text x="408" y="232" fill="#94a3b8" font-family="Segoe UI, PingFang SC, sans-serif" font-size="12">• 德国本土表单常拆分 Straße(街道) + Hausnummer(门牌)</text>
+  <text x="408" y="252" fill="#64748b" font-family="Segoe UI, PingFang SC, sans-serif" font-size="11.5">常见错误：在德国网站把门牌号填到街道前导致校验失败</text>
+
+  <!-- Bottom: Umlaut & PLZ quick ref -->
+  <rect x="28" y="282" width="704" height="114" rx="12" fill="#162032" stroke="#263850" stroke-width="1.2"/>
+  <text x="46" y="307" fill="#f1f5f9" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="13" font-weight="700">德语特殊字符国际表单 ASCII 转写规则 &amp; 主要城市 PLZ 前缀</text>
+
+  <rect x="46" y="320" width="150" height="30" rx="6" fill="#0d9488" fill-opacity="0.2" stroke="#14b8a6" stroke-opacity="0.5"/>
+  <text x="121" y="340" text-anchor="middle" fill="#5eead4" font-family="Consolas, monospace" font-size="13" font-weight="700">ß → ss (Straße→Strasse)</text>
+
+  <rect x="206" y="320" width="96" height="30" rx="6" fill="#0f172a" stroke="#263850"/>
+  <text x="254" y="340" text-anchor="middle" fill="#e2e8f0" font-family="Consolas, monospace" font-size="13" font-weight="700">ä → ae</text>
+
+  <rect x="312" y="320" width="96" height="30" rx="6" fill="#0f172a" stroke="#263850"/>
+  <text x="360" y="340" text-anchor="middle" fill="#e2e8f0" font-family="Consolas, monospace" font-size="13" font-weight="700">ö → oe</text>
+
+  <rect x="418" y="320" width="96" height="30" rx="6" fill="#0f172a" stroke="#263850"/>
+  <text x="466" y="340" text-anchor="middle" fill="#e2e8f0" font-family="Consolas, monospace" font-size="13" font-weight="700">ü → ue</text>
+
+  <rect x="524" y="320" width="190" height="30" rx="6" fill="#0f172a" stroke="#263850"/>
+  <text x="619" y="340" text-anchor="middle" fill="#7dd3fc" font-family="Consolas, PingFang SC, sans-serif" font-size="12">例：Köln → Koeln / München → Muenchen</text>
+
+  <text x="46" y="376" fill="#94a3b8" font-family="Segoe UI, PingFang SC, sans-serif" font-size="12">常见 PLZ：柏林 <tspan fill="#e2e8f0" font-weight="600">10xxx–14xxx</tspan> · 汉堡 <tspan fill="#e2e8f0" font-weight="600">20xxx–22xxx</tspan> · 科隆 <tspan fill="#e2e8f0" font-weight="600">50xxx–51xxx</tspan> · 法兰克福 <tspan fill="#e2e8f0" font-weight="600">60xxx</tspan> · 慕尼黑 <tspan fill="#e2e8f0" font-weight="600">80xxx–81xxx</tspan></text>
+</svg>

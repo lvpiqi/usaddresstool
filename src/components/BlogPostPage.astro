@@ -34,22 +34,81 @@ const alternatePaths = Object.fromEntries(
   locales.map((lang) => [lang, getBlogPath(lang, slug)])
 ) as Record<Locale, string>;
 const strings = ui[locale];
-const relatedCopy = {
+
+const articleUi = {
   zh: {
-    title: "继续阅读",
-    description: "从这篇文章继续进入工具页、格式页或相关主题文章。"
+    tocTitle: "本页目录",
+    faqTitle: "常见问题",
+    relatedTitle: "继续阅读",
+    relatedDescription: "从这篇文章继续进入工具页、格式页或相关主题文章。",
+    toolCtaPrefix: "配套工具：",
+    toolCtaAction: "立即使用",
+    backToBlog: "返回博客列表",
+    readingTime: (mins: number) => `约 ${mins} 分钟阅读`,
+    breadcrumbAria: "面包屑导航",
+    tocAria: "文章目录"
   },
   en: {
-    title: "Continue reading",
-    description: "Use these links to move into the related tool pages, format guides, and supporting articles."
+    tocTitle: "On this page",
+    faqTitle: "Frequently asked questions",
+    relatedTitle: "Continue reading",
+    relatedDescription: "Use these links to move into the related tool pages, format guides, and supporting articles.",
+    toolCtaPrefix: "Related tool: ",
+    toolCtaAction: "Open tool",
+    backToBlog: "Back to Blog",
+    readingTime: (mins: number) => `${mins} min read`,
+    breadcrumbAria: "Breadcrumb",
+    tocAria: "Table of contents"
   },
   ja: {
-    title: "続きを読む",
-    description: "このテーマに近いツールページ、形式ガイド、関連記事へ進めます。"
+    tocTitle: "目次",
+    faqTitle: "よくある質問",
+    relatedTitle: "続きを読む",
+    relatedDescription: "このテーマに近いツールページ、形式ガイド、関連記事へ進めます。",
+    toolCtaPrefix: "関連ツール：",
+    toolCtaAction: "ツールを開く",
+    backToBlog: "ブログ一覧に戻る",
+    readingTime: (mins: number) => `読了目安 約 ${mins} 分`,
+    breadcrumbAria: "パンくずリスト",
+    tocAria: "記事の目次"
   }
 }[locale];
 
-const schema = [
+const sectionEntries = post.sections.map((section, index) => ({
+  id: section.id || `section-${index + 1}`,
+  section
+}));
+
+const tocItems = [
+  ...sectionEntries.map(({ id, section }) => ({
+    id,
+    label: section.heading[locale]
+  })),
+  ...(post.faqs?.length ? [{ id: "faq", label: articleUi.faqTitle }] : []),
+  ...(post.relatedLinks?.length ? [{ id: "related", label: articleUi.relatedTitle }] : [])
+];
+
+const primaryToolCta =
+  post.toolCta ??
+  post.relatedLinks?.find((link) => {
+    const p = link.path.en;
+    return p === "/en/" || p.includes("address-generator") || p.includes("tax-free-address");
+  });
+
+const plainTextLength = post.sections.reduce((acc, s) => {
+  const paraLen = s.paragraphs[locale]
+    .map((p) => p.replace(/<[^>]+>/g, ""))
+    .join("").length;
+  const bulletLen = (s.bullets?.[locale] ?? []).join("").length;
+  return acc + paraLen + bulletLen;
+}, post.description[locale].length);
+
+const readingMinutes = Math.max(
+  1,
+  Math.round(plainTextLength / (locale === "en" ? 900 : 420))
+);
+
+const schema: unknown[] = [
   {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -59,7 +118,14 @@ const schema = [
     inLanguage: locale,
     mainEntityOfPage: canonicalUrl,
     url: canonicalUrl,
+    ...(post.heroImage ? { image: toAbsoluteUrl(post.heroImage, Astro.site) } : {}),
+    hasPart: sectionEntries.map(({ id, section }) => ({
+      "@type": "WebPageElement",
+      name: section.heading[locale],
+      url: `${canonicalUrl}#${id}`
+    })),
     author: {
+      "@context": undefined,
       "@type": "Organization",
       name: siteConfig.name,
       url: toAbsoluteUrl(getHomePath(locale), Astro.site)
@@ -95,6 +161,21 @@ const schema = [
     ]
   }
 ];
+
+if (post.faqs?.length) {
+  schema.push({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: post.faqs.map((item) => ({
+      "@type": "Question",
+      name: item.question[locale],
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.answer[locale]
+      }
+    }))
+  });
+}
 ---
 
 <BaseLayout
@@ -112,54 +193,228 @@ const schema = [
 
   <main>
     <article class="article-page">
-      <div class="container article-page__inner">
-        <p class="eyebrow">{strings.nav.blog}</p>
-        <h1>{post.title[locale]}</h1>
-        <p class="hero__copy">{post.description[locale]}</p>
-        <p class="article-meta">
-          {strings.common.updatedAt}: {post.publishedAt}
-        </p>
+      <div class="container article-shell">
+        <nav class="article-breadcrumb" aria-label={articleUi.breadcrumbAria}>
+          <a href={getHomePath(locale)}>{strings.common.breadcrumbsHome}</a>
+          <span aria-hidden="true">/</span>
+          <a href={getBlogIndexPath(locale)}>{strings.nav.blog}</a>
+          <span aria-hidden="true">/</span>
+          <span class="article-breadcrumb__current" aria-current="page">
+            {post.title[locale]}
+          </span>
+        </nav>
 
-        {post.sections.map((section) => (
-          <section class="article-section">
-            <h2>{section.heading[locale]}</h2>
-            {section.paragraphs[locale].map((paragraph) => (
-              <p set:html={paragraph} />
-            ))}
-            {section.bullets?.[locale] && (
-              <ul class="detail-list">
-                {section.bullets[locale].map((item) => (
-                  <li>{item}</li>
+        <div class="article-layout">
+          <div class="article-page__inner">
+            <header class="article-header">
+              <p class="eyebrow">{strings.nav.blog}</p>
+              <h1>{post.title[locale]}</h1>
+              <p class="hero__copy">{post.description[locale]}</p>
+              <p class="article-meta">
+                <span>{strings.common.updatedAt}: {post.publishedAt}</span>
+                <span class="article-meta__sep" aria-hidden="true">·</span>
+                <span>{articleUi.readingTime(readingMinutes)}</span>
+              </p>
+            </header>
+
+            {tocItems.length > 1 ? (
+              <details class="article-toc-mobile">
+                <summary class="article-toc-mobile__summary">
+                  <span>{articleUi.tocTitle}</span>
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="m5.5 7.5 4.5 5 4.5-5" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </summary>
+                <ol class="article-toc__list">
+                  {tocItems.map((item) => (
+                    <li>
+                      <a class="article-toc__link" href={`#${item.id}`}>
+                        {item.label}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </details>
+            ) : null}
+
+            {primaryToolCta ? (
+              <div class="article-callout">
+                <div class="article-callout__body">
+                  <strong>
+                    {articleUi.toolCtaPrefix}
+                    {primaryToolCta.label[locale]}
+                  </strong>
+                  <p>{primaryToolCta.description[locale]}</p>
+                </div>
+                <a class="article-callout__btn" href={primaryToolCta.path[locale]}>
+                  {articleUi.toolCtaAction} →
+                </a>
+              </div>
+            ) : null}
+
+            {sectionEntries.map(({ id, section }) => (
+              <section class="article-section" id={id}>
+                <h2>{section.heading[locale]}</h2>
+                {section.paragraphs[locale].map((paragraph) => (
+                  <p set:html={paragraph} />
                 ))}
-              </ul>
-            )}
-          </section>
-        ))}
+                {section.bullets?.[locale] && (
+                  <ul class="detail-list">
+                    {section.bullets[locale].map((item) => (
+                      <li>{item}</li>
+                    ))}
+                  </ul>
+                )}
+                {section.image ? (
+                  <figure class="article-figure">
+                    <img
+                      src={section.image.src}
+                      alt={section.image.alt[locale]}
+                      width={section.image.width ?? 760}
+                      height={section.image.height ?? 420}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    {section.image.caption ? (
+                      <figcaption>{section.image.caption[locale]}</figcaption>
+                    ) : null}
+                  </figure>
+                ) : null}
+                {section.callout ? (
+                  <blockquote class="article-quote">{section.callout[locale]}</blockquote>
+                ) : null}
+                {section.codeBlock ? (
+                  <pre class="article-code"><code>{section.codeBlock[locale]}</code></pre>
+                ) : null}
+                {section.table ? (
+                  <div class="article-table-wrap">
+                    <table class="article-table">
+                      <thead>
+                        <tr>
+                          {section.table.headers[locale].map((header) => (
+                            <th>{header}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {section.table.rows[locale].map((row) => (
+                          <tr>
+                            {row.map((cell) => (
+                              <td>{cell}</td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : null}
+              </section>
+            ))}
 
-        {post.relatedLinks?.length ? (
-          <section class="section section--compact">
-            <div class="section-heading">
-              <p class="eyebrow">{strings.common.relatedPosts}</p>
-              <h2>{relatedCopy.title}</h2>
-              <p>{relatedCopy.description}</p>
+            {post.faqs?.length ? (
+              <section class="article-section" id="faq">
+                <h2>{articleUi.faqTitle}</h2>
+                <div class="faq-list">
+                  {post.faqs.map((item) => (
+                    <details class="faq-item">
+                      <summary>{item.question[locale]}</summary>
+                      <p>{item.answer[locale]}</p>
+                    </details>
+                  ))}
+                </div>
+              </section>
+            ) : null}
+
+            {post.relatedLinks?.length ? (
+              <section class="section section--compact article-related" id="related">
+                <div class="section-heading">
+                  <p class="eyebrow">{strings.common.relatedPosts}</p>
+                  <h2>{articleUi.relatedTitle}</h2>
+                  <p>{articleUi.relatedDescription}</p>
+                </div>
+                <div class="card-grid">
+                  {post.relatedLinks.map((link) => (
+                    <article class="link-card">
+                      <h3>
+                        <a class="text-link" href={link.path[locale]}>
+                          {link.label[locale]}
+                        </a>
+                      </h3>
+                      <p>{link.description[locale]}</p>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            ) : null}
+
+            <div class="article-footer-nav">
+              <a class="article-back-link" href={getBlogIndexPath(locale)}>
+                ← {articleUi.backToBlog}
+              </a>
             </div>
-            <div class="card-grid">
-              {post.relatedLinks.map((link) => (
-                <article class="link-card">
-                  <h3>
-                    <a class="text-link" href={link.path[locale]}>
-                      {link.label[locale]}
-                    </a>
-                  </h3>
-                  <p>{link.description[locale]}</p>
-                </article>
-              ))}
-            </div>
-          </section>
-        ) : null}
+          </div>
+
+          {tocItems.length > 1 ? (
+            <aside class="article-toc" aria-label={articleUi.tocAria}>
+              <div class="article-toc__inner">
+                <p class="article-toc__title">{articleUi.tocTitle}</p>
+                <ol class="article-toc__list" data-article-toc>
+                  {tocItems.map((item, idx) => (
+                    <li>
+                      <a
+                        class:list={{
+                          "article-toc__link": true,
+                          "article-toc__link--active": idx === 0
+                        }}
+                        href={`#${item.id}`}
+                        data-toc-target={item.id}
+                      >
+                        {item.label}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </aside>
+          ) : null}
+        </div>
       </div>
     </article>
   </main>
 
   <Footer locale={locale} />
 </BaseLayout>
+
+<script is:inline>
+  (function () {
+    var tocLinks = Array.prototype.slice.call(document.querySelectorAll("[data-toc-target]"));
+    if (!tocLinks.length || typeof IntersectionObserver === "undefined") return;
+    var targets = tocLinks
+      .map(function (link) {
+        return document.getElementById(link.getAttribute("data-toc-target") || "");
+      })
+      .filter(Boolean);
+    if (!targets.length) return;
+
+    function setActive(id) {
+      tocLinks.forEach(function (link) {
+        link.classList.toggle("article-toc__link--active", link.getAttribute("data-toc-target") === id);
+      });
+    }
+
+    var observer = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            setActive(entry.target.id);
+          }
+        });
+      },
+      { rootMargin: "-90px 0px -65% 0px", threshold: 0 }
+    );
+
+    targets.forEach(function (el) {
+      observer.observe(el);
+    });
+  })();
+</script>

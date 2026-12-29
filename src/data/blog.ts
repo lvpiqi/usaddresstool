@@ -9,10 +9,33 @@ import {
   getTaxFreeStatePath
 } from "./site";
 
+export interface BlogTable {
+  headers: Record<"zh" | "en" | "ja", string[]>;
+  rows: Record<"zh" | "en" | "ja", string[][]>;
+}
+
+export interface BlogFaqItem {
+  question: LocalizedText;
+  answer: LocalizedText;
+}
+
+export interface BlogImage {
+  src: string;
+  alt: LocalizedText;
+  caption?: LocalizedText;
+  width?: number;
+  height?: number;
+}
+
 export interface BlogSection {
+  id?: string;
   heading: LocalizedText;
   paragraphs: Record<"zh" | "en" | "ja", string[]>;
   bullets?: Record<"zh" | "en" | "ja", string[]>;
+  callout?: LocalizedText;
+  codeBlock?: LocalizedText;
+  table?: BlogTable;
+  image?: BlogImage;
 }
 
 export interface BlogRelatedLink {
@@ -26,7 +49,10 @@ export interface BlogPost {
   publishedAt: string;
   title: LocalizedText;
   description: LocalizedText;
+  heroImage?: string;
   sections: BlogSection[];
+  faqs?: BlogFaqItem[];
+  toolCta?: BlogRelatedLink;
   relatedLinks?: BlogRelatedLink[];
 }
 
@@ -812,7 +838,9 @@ const posts: BlogPost[] = [
   }
 ];
 
-export const blogPosts: BlogPost[] = posts;
+import { batch1BlogPosts } from "./blog-batch1-guides";
+
+export const blogPosts: BlogPost[] = [...posts, ...batch1BlogPosts];
 
 export function getBlogPost(slug: string) {
   return blogPosts.find((entry) => entry.slug === slug);

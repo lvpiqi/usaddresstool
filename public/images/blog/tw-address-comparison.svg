@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" role="img" aria-label="台湾地址中英文写法顺序与 3+3 邮递区号结构对比图">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#132236"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0d9488"/>
+      <stop offset="100%" stop-color="#14b8a6"/>
+    </linearGradient>
+  </defs>
+  <rect width="760" height="420" rx="16" fill="url(#bg)"/>
+  <rect x="1" y="1" width="758" height="418" rx="15" fill="none" stroke="#243247" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <rect x="28" y="24" width="128" height="24" rx="12" fill="#14b8a6" fill-opacity="0.16"/>
+  <text x="92" y="40" text-anchor="middle" fill="#2dd4bf" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" font-weight="700">TAIWAN · 地址对比</text>
+  <text x="170" y="41" fill="#f1f5f9" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="700">台湾地址中英文顺序 &amp; 3+3 邮递区号结构对照</text>
+
+  <!-- Left Card: Traditional Chinese -->
+  <rect x="28" y="68" width="342" height="198" rx="12" fill="#162032" stroke="#263850" stroke-width="1.2"/>
+  <text x="46" y="95" fill="#2dd4bf" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="13" font-weight="700">① 中文写法（由大到小）</text>
+  <rect x="46" y="108" width="306" height="42" rx="8" fill="#0f172a" stroke="#1e293b"/>
+  <text x="60" y="134" fill="#f8fafc" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="14.5" font-weight="700">110058 臺北市信義區松壽路11號</text>
+
+  <!-- Step chips ZH -->
+  <rect x="46" y="166" width="66" height="28" rx="6" fill="#0d9488" fill-opacity="0.22" stroke="#14b8a6" stroke-opacity="0.5"/>
+  <text x="79" y="184" text-anchor="middle" fill="#5eead4" font-family="Segoe UI, PingFang SC, sans-serif" font-size="12" font-weight="600">邮编在前</text>
+  <text x="122" y="184" fill="#64748b" font-size="13">→</text>
+  <rect x="134" y="166" width="60" height="28" rx="6" fill="#1e293b"/>
+  <text x="164" y="184" text-anchor="middle" fill="#e2e8f0" font-family="Segoe UI, PingFang SC, sans-serif" font-size="12">县 / 市</text>
+  <text x="202" y="184" fill="#64748b" font-size="13">→</text>
+  <rect x="214" y="166" width="56" height="28" rx="6" fill="#1e293b"/>
+  <text x="242" y="184" text-anchor="middle" fill="#e2e8f0" font-family="Segoe UI, PingFang SC, sans-serif" font-size="12">区 / 乡</text>
+  <text x="278" y="184" fill="#64748b" font-size="13">→</text>
+  <rect x="290" y="166" width="62" height="28" rx="6" fill="#1e293b"/>
+  <text x="321" y="184" text-anchor="middle" fill="#e2e8f0" font-family="Segoe UI, PingFang SC, sans-serif" font-size="12">路/段/号</text>
+
+  <text x="46" y="220" fill="#94a3b8" font-family="Segoe UI, PingFang SC, sans-serif" font-size="12">适用：台湾本地快递、中华邮政、繁体中文表单</text>
+  <text x="46" y="242" fill="#94a3b8" font-family="Segoe UI, PingFang SC, sans-serif" font-size="12">顺序：邮递区号 + 县市 + 乡镇市区 + 路街段巷弄号楼</text>
+
+  <!-- Right Card: English -->
+  <rect x="390" y="68" width="342" height="198" rx="12" fill="#162032" stroke="#263850" stroke-width="1.2"/>
+  <text x="408" y="95" fill="#38bdf8" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="13" font-weight="700">② 英文写法（由小到大 · 国际表单）</text>
+  <rect x="408" y="108" width="306" height="42" rx="8" fill="#0f172a" stroke="#1e293b"/>
+  <text x="420" y="126" fill="#f8fafc" font-family="Consolas, Segoe UI, monospace" font-size="11.5" font-weight="700">No. 11, Songshou Rd., Xinyi Dist.,</text>
+  <text x="420" y="142" fill="#38bdf8" font-family="Consolas, Segoe UI, monospace" font-size="11.5" font-weight="700">Taipei City 110058, Taiwan</text>
+
+  <!-- Step chips EN -->
+  <rect x="408" y="166" width="62" height="28" rx="6" fill="#1e293b"/>
+  <text x="439" y="184" text-anchor="middle" fill="#e2e8f0" font-family="Segoe UI, PingFang SC, sans-serif" font-size="12">号/路/段</text>
+  <text x="477" y="184" fill="#64748b" font-size="13">→</text>
+  <rect x="488" y="166" width="52" height="28" rx="6" fill="#1e293b"/>
+  <text x="514" y="184" text-anchor="middle" fill="#e2e8f0" font-family="Segoe UI, PingFang SC, sans-serif" font-size="12">Dist.</text>
+  <text x="547" y="184" fill="#64748b" font-size="13">→</text>
+  <rect x="558" y="166" width="62" height="28" rx="6" fill="#1e293b"/>
+  <text x="589" y="184" text-anchor="middle" fill="#e2e8f0" font-family="Segoe UI, PingFang SC, sans-serif" font-size="12">City/Cnty</text>
+  <text x="627" y="184" fill="#64748b" font-size="13">→</text>
+  <rect x="638" y="166" width="76" height="28" rx="6" fill="#0284c7" fill-opacity="0.22" stroke="#38bdf8" stroke-opacity="0.5"/>
+  <text x="676" y="184" text-anchor="middle" fill="#7dd3fc" font-family="Segoe UI, PingFang SC, sans-serif" font-size="12" font-weight="600">邮编+TW</text>
+
+  <text x="408" y="220" fill="#94a3b8" font-family="Segoe UI, PingFang SC, sans-serif" font-size="12">适用：海外电商、PayPal/Stripe、国际航空挂号</text>
+  <text x="408" y="242" fill="#94a3b8" font-family="Segoe UI, PingFang SC, sans-serif" font-size="12">缩写：Sec.(段) · Ln.(巷) · Aly.(弄) · No.(号) · F(楼)</text>
+
+  <!-- Bottom Card: 3+3 Postcode Breakdown -->
+  <rect x="28" y="284" width="704" height="110" rx="12" fill="#162032" stroke="#263850" stroke-width="1.2"/>
+  <text x="46" y="310" fill="#f1f5f9" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="13.5" font-weight="700">③ 台湾 3+3 邮递区号结构拆解（例：110058）</text>
+
+  <rect x="46" y="324" width="120" height="52" rx="8" fill="url(#accent)"/>
+  <text x="106" y="348" text-anchor="middle" fill="#ffffff" font-family="Consolas, monospace" font-size="20" font-weight="800">110</text>
+  <text x="106" y="366" text-anchor="middle" fill="#ccfbf1" font-family="Segoe UI, PingFang SC, sans-serif" font-size="11">前 3 码：行政区(信义区)</text>
+
+  <text x="180" y="356" fill="#64748b" font-size="18" font-weight="700">+</text>
+
+  <rect x="200" y="324" width="136" height="52" rx="8" fill="#1e293b" stroke="#14b8a6" stroke-width="1.2"/>
+  <text x="268" y="348" text-anchor="middle" fill="#5eead4" font-family="Consolas, monospace" font-size="20" font-weight="800">058</text>
+  <text x="268" y="366" text-anchor="middle" fill="#94a3b8" font-family="Segoe UI, PingFang SC, sans-serif" font-size="11">后 3 码：投递路段细分</text>
+
+  <text x="360" y="344" fill="#cbd5e1" font-family="Segoe UI, PingFang SC, sans-serif" font-size="12.5" font-weight="600">• 3 码（如 110）：最小必填，绝大多数海外网站通用</text>
+  <text x="360" y="368" fill="#94a3b8" font-family="Segoe UI, PingFang SC, sans-serif" font-size="12">• 3+3 码（如 110058）：中华邮政现行 6 码标准，兼容旧 5 码</text>
+</svg>

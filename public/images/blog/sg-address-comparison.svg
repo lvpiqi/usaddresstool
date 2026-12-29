@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" role="img" aria-label="新加坡地址 6 位邮编 Sector 分区与 Block/Unit 国际表单对比图">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#132236"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0d9488"/>
+      <stop offset="100%" stop-color="#14b8a6"/>
+    </linearGradient>
+  </defs>
+  <rect width="760" height="420" rx="16" fill="url(#bg)"/>
+  <rect x="1" y="1" width="758" height="418" rx="15" fill="none" stroke="#243247" stroke-width="1.5"/>
+
+  <rect x="28" y="24" width="144" height="24" rx="12" fill="#14b8a6" fill-opacity="0.16"/>
+  <text x="100" y="40" text-anchor="middle" fill="#2dd4bf" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" font-weight="700">SINGAPORE · 结构解析</text>
+  <text x="186" y="41" fill="#f1f5f9" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="700">新加坡 6 位邮编 &amp; Block / Unit 表单拆解对比</text>
+
+  <!-- Top Sample Address -->
+  <rect x="28" y="66" width="704" height="92" rx="12" fill="#162032" stroke="#263850" stroke-width="1.2"/>
+  <text x="46" y="90" fill="#94a3b8" font-family="Segoe UI, PingFang SC, sans-serif" font-size="12">标准新加坡地址（城邦国家无州/省层级，仅 2-3 行即可唯一定位建筑）</text>
+  <rect x="46" y="102" width="128" height="40" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-opacity="0.6"/>
+  <text x="110" y="127" text-anchor="middle" fill="#7dd3fc" font-family="Consolas, monospace" font-size="14" font-weight="700">Blk 266</text>
+
+  <rect x="184" y="102" width="184" height="40" rx="8" fill="#1e293b"/>
+  <text x="276" y="127" text-anchor="middle" fill="#f8fafc" font-family="Consolas, monospace" font-size="13.5" font-weight="700">Compassvale Bow</text>
+
+  <rect x="378" y="102" width="104" height="40" rx="8" fill="#0d9488" fill-opacity="0.22" stroke="#14b8a6"/>
+  <text x="430" y="127" text-anchor="middle" fill="#5eead4" font-family="Consolas, monospace" font-size="14" font-weight="700">#08-142</text>
+
+  <rect x="492" y="102" width="222" height="40" rx="8" fill="url(#accent)"/>
+  <text x="603" y="127" text-anchor="middle" fill="#ffffff" font-family="Consolas, monospace" font-size="14.5" font-weight="800">Singapore 540266</text>
+
+  <!-- Left: 6-digit breakdown -->
+  <rect x="28" y="176" width="342" height="218" rx="12" fill="#162032" stroke="#263850" stroke-width="1.2"/>
+  <text x="46" y="203" fill="#2dd4bf" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="13.5" font-weight="700">① 6 位 Postal Code 一楼一码规律</text>
+
+  <rect x="46" y="218" width="90" height="54" rx="8" fill="#0d9488" fill-opacity="0.24" stroke="#14b8a6"/>
+  <text x="91" y="244" text-anchor="middle" fill="#5eead4" font-family="Consolas, monospace" font-size="22" font-weight="800">54</text>
+  <text x="91" y="263" text-anchor="middle" fill="#94a3b8" font-family="Segoe UI, PingFang SC, sans-serif" font-size="11">前 2 位 Sector</text>
+
+  <rect x="148" y="218" width="204" height="54" rx="8" fill="#0f172a" stroke="#263850"/>
+  <text x="250" y="244" text-anchor="middle" fill="#f8fafc" font-family="Consolas, monospace" font-size="22" font-weight="800">0266</text>
+  <text x="250" y="263" text-anchor="middle" fill="#94a3b8" font-family="Segoe UI, PingFang SC, sans-serif" font-size="11">后 4 位 Delivery Point（对应 266 栋）</text>
+
+  <text x="46" y="298" fill="#cbd5e1" font-family="Segoe UI, PingFang SC, sans-serif" font-size="12">• 01-08：市中心 / 滨海湾 / 莱佛士坊（须保留首位 0）</text>
+  <text x="46" y="321" fill="#cbd5e1" font-family="Segoe UI, PingFang SC, sans-serif" font-size="12">• 22-23：乌节路 Orchard / 河谷商圈</text>
+  <text x="46" y="344" fill="#cbd5e1" font-family="Segoe UI, PingFang SC, sans-serif" font-size="12">• 52-56：淡滨尼 / 盛港 / 宏茂桥东部与东北部</text>
+  <text x="46" y="367" fill="#cbd5e1" font-family="Segoe UI, PingFang SC, sans-serif" font-size="12">• 60-68：裕廊东 / 蔡厝港西部区域</text>
+
+  <!-- Right: International form mapping -->
+  <rect x="390" y="176" width="342" height="218" rx="12" fill="#162032" stroke="#263850" stroke-width="1.2"/>
+  <text x="408" y="203" fill="#38bdf8" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="13.5" font-weight="700">② 国际表单必填栏位对照</text>
+
+  <rect x="408" y="218" width="306" height="32" rx="6" fill="#0f172a"/>
+  <text x="420" y="238" fill="#94a3b8" font-family="Segoe UI, sans-serif" font-size="12">Address Line 1</text>
+  <text x="702" y="238" text-anchor="end" fill="#f8fafc" font-family="Consolas, monospace" font-size="12" font-weight="700">Blk 266 Compassvale Bow</text>
+
+  <rect x="408" y="256" width="306" height="32" rx="6" fill="#0f172a"/>
+  <text x="420" y="276" fill="#94a3b8" font-family="Segoe UI, sans-serif" font-size="12">Address Line 2</text>
+  <text x="702" y="276" text-anchor="end" fill="#5eead4" font-family="Consolas, monospace" font-size="12" font-weight="700">#08-142 (8楼 142室)</text>
+
+  <rect x="408" y="294" width="306" height="32" rx="6" fill="#0f172a"/>
+  <text x="420" y="314" fill="#94a3b8" font-family="Segoe UI, sans-serif" font-size="12">City / State(若必填)</text>
+  <text x="702" y="314" text-anchor="end" fill="#7dd3fc" font-family="Consolas, monospace" font-size="12" font-weight="700">Singapore</text>
+
+  <rect x="408" y="332" width="306" height="32" rx="6" fill="#0f172a"/>
+  <text x="420" y="352" fill="#94a3b8" font-family="Segoe UI, sans-serif" font-size="12">Postal Code (6位)</text>
+  <text x="702" y="352" text-anchor="end" fill="#f8fafc" font-family="Consolas, monospace" font-size="12" font-weight="700">540266</text>
+
+  <text x="408" y="382" fill="#94a3b8" font-family="Segoe UI, PingFang SC, sans-serif" font-size="11.5">提示：# 号被禁填时可改写为 Unit 08-142</text>
+</svg>

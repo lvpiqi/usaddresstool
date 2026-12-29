@@ -188,6 +188,26 @@ const blogKeywordsBySlug: Record<string, LocalizedKeywords> = {
     zh: ["印度地址格式", "印度 PIN Code", "印度 locality", "印度地址怎么写"],
     en: ["india address format", "india pin code", "india locality", "how to write an india address"],
     ja: ["インド住所形式", "インド PIN Code", "locality", "インド住所の書き方"]
+  },
+  "taiwan-address-format-guide": {
+    zh: ["台湾地址怎么写", "台湾英文地址", "台湾邮递区号 3+3", "台湾地址格式", "台湾地址生成器"],
+    en: ["taiwan address format", "how to write taiwan address in english", "taiwan 3+3 postal code", "taiwan address example", "taiwan address generator"],
+    ja: ["台湾住所の書き方", "台湾英語住所", "台湾郵便番号 3+3", "台湾住所形式", "台湾住所ジェネレーター"]
+  },
+  "singapore-address-format-guide": {
+    zh: ["新加坡地址怎么写", "新加坡6位邮编", "新加坡地址格式", "新加坡 Block Unit", "新加坡地址生成器"],
+    en: ["singapore address format", "singapore 6 digit postal code", "how to write singapore address", "singapore block unit format", "singapore address generator"],
+    ja: ["シンガポール住所の書き方", "シンガポール6桁郵便番号", "シンガポール住所形式", "Block Unit 表記", "シンガポール住所ジェネレーター"]
+  },
+  "australia-address-format-guide": {
+    zh: ["澳大利亚地址怎么写", "澳洲地址格式", "澳大利亚4位邮编", "澳洲 Suburb 州缩写", "澳大利亚地址生成器"],
+    en: ["australia address format", "how to write australian address", "australia 4 digit postcode", "australia suburb state abbreviation", "australia address generator"],
+    ja: ["オーストラリア住所の書き方", "オーストラリア4桁郵便番号", "Suburb 州略称", "オーストラリア住所形式", "オーストラリア住所ジェネレーター"]
+  },
+  "germany-address-format-guide": {
+    zh: ["德国地址怎么写", "德国5位邮编 PLZ", "德国地址格式", "德国门牌号后置", "德国地址生成器"],
+    en: ["germany address format", "how to write a german address", "germany 5 digit plz postal code", "german street number order", "germany address generator"],
+    ja: ["ドイツ住所の書き方", "ドイツ5桁郵便番号 PLZ", "ドイツ住所形式", "ドイツ番地後置", "ドイツ住所ジェネレーター"]
   }
 };
 
@@ -311,7 +331,7 @@ export function getFormatKeywords(locale: Locale, country: CountryRecord) {
 export function getBlogKeywords(locale: Locale, post: BlogPost) {
   return uniqueKeywords(locale, [
     post.title[locale],
-    ...blogKeywordsBySlug[post.slug][locale],
+    ...(blogKeywordsBySlug[post.slug]?.[locale] ?? []),
     ...brandKeywords[locale]
   ]);
 }
